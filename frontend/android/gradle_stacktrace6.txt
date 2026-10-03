@@ -1,0 +1,1591 @@
+﻿> Task :gradle:checkKotlinGradlePluginConfigurationErrors
+> Task :gradle:compileKotlin UP-TO-DATE
+> Task :gradle:compileJava NO-SOURCE
+> Task :gradle:compileGroovy NO-SOURCE
+> Task :gradle:pluginDescriptors UP-TO-DATE
+> Task :gradle:processResources UP-TO-DATE
+> Task :gradle:classes UP-TO-DATE
+> Task :gradle:jar UP-TO-DATE
+
+> Configure project :app
+.\gradlew : Warning: 
+Flutter support for your 
+project's Kotlin version 
+(2.0.20) will soon be 
+dropped. Please upgrade 
+your Kotlin version to a 
+version of at least 2.1.0 
+soon.
+At line:1 char:1
++ .\gradlew assembleDebug 
+--stacktrace 2>&1 | 
+Out-File -Encoding utf8 g 
+...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~
+    + CategoryInfo         
+     : NotSpecified: (War  
+  ning: Flutte...ast 2.1   
+ .0 soon.:String) [], R    
+emoteException
+    + FullyQualifiedErrorI 
+   d : NativeCommandError
+ 
+Alternatively, use the 
+flag "--android-skip-build-
+dependency-validation" to 
+bypass this check.
+
+Potential fix: Your 
+project's KGP version is 
+typically defined in the 
+plugins block of the 
+`settings.gradle` file (C:\
+Data-Ayush\FINAL_YEAR-proje
+ct\app-protoype\android/set
+tings.gradle), by a plugin 
+with the id of org.jetbrain
+s.kotlin.android. 
+If you don't see a plugins 
+block, your project was 
+likely created with an 
+older template version, in 
+which case it is most 
+likely defined in the 
+top-level build.gradle 
+file (C:\Data-Ayush\FINAL_Y
+EAR-project\app-protoype\an
+droid/build.gradle) by the 
+ext.kotlin_version 
+property.
+
+
+> Configure project :camera_android_camerax
+Warning: The plugin camera_android_camerax requires Android SDK version 36 or higher.
+For more information about build configuration, see https://flutter.dev/to/review-gradle-config.
+
+> Configure project :flutter_plugin_android_lifecycle
+Warning: The plugin flutter_plugin_android_lifecycle requires Android SDK version 36 or higher.
+For more information about build configuration, see https://flutter.dev/to/review-gradle-config.
+
+> Configure project :geolocator_android
+Warning: The plugin geolocator_android requires Android SDK version 36 or higher.
+For more information about build configuration, see https://flutter.dev/to/review-gradle-config.
+
+> Configure project :google_maps_flutter_android
+Warning: The plugin google_maps_flutter_android requires Android SDK version 36 or higher.
+For more information about build configuration, see https://flutter.dev/to/review-gradle-config.
+
+> Configure project :image_picker_android
+Warning: The plugin image_picker_android requires Android SDK version 36 or higher.
+For more information about build configuration, see https://flutter.dev/to/review-gradle-config.
+
+> Configure project :package_info_plus
+Warning: The plugin package_info_plus requires Android SDK version 36 or higher.
+For more information about build configuration, see https://flutter.dev/to/review-gradle-config.
+
+> Configure project :path_provider_android
+Warning: The plugin path_provider_android requires Android SDK version 36 or higher.
+For more information about build configuration, see https://flutter.dev/to/review-gradle-config.
+
+> Configure project :tflite_flutter
+Warning: The plugin tflite_flutter requires Android SDK version 36 or higher.
+For more information about build configuration, see https://flutter.dev/to/review-gradle-config.
+Your project is configured 
+to compile against Android 
+SDK 35, but the following 
+plugin(s) require to be 
+compiled against a higher 
+Android SDK version:
+- camera_android_camerax 
+compiles against Android 
+SDK 36
+- flutter_plugin_android_li
+fecycle compiles against 
+Android SDK 36
+- geolocator_android 
+compiles against Android 
+SDK 36
+- google_maps_flutter_andro
+id compiles against 
+Android SDK 36
+- image_picker_android 
+compiles against Android 
+SDK 36
+- package_info_plus 
+compiles against Android 
+SDK 36
+- path_provider_android 
+compiles against Android 
+SDK 36
+- tflite_flutter compiles 
+against Android SDK 36
+Fix this issue by 
+compiling against the 
+highest Android SDK 
+version (they are backward 
+compatible).
+Add the following to C:\Dat
+a-Ayush\FINAL_YEAR-project\
+app-protoype\android\app\bu
+ild.gradle.kts:
+
+    android {
+        compileSdk = 36
+        ...
+    }
+WARNING: We recommend using a newer Android Gradle plugin to use compileSdk = 36
+
+This Android Gradle plugin (8.7.0) was tested up to compileSdk = 35.
+
+You are strongly encouraged to update your project to use a newer
+Android Gradle plugin that has been tested with compileSdk = 36.
+
+If you are already using the latest version of the Android Gradle plugin,
+you may need to wait until a newer version with support for compileSdk = 36 is available.
+
+For more information refer to the compatibility table:
+https://d.android.com/r/tools/api-level-support
+
+To suppress this warning, add/update
+    android.suppressUnsupportedCompileSdk=36
+to this project's gradle.properties.
+
+> Task :app:DebugMinSdkCheck
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:compileFlutterBuildDebug
+> Task :app:packJniLibsflutterBuildDebug UP-TO-DATE
+> Task :camera_android_camerax:preBuild UP-TO-DATE
+> Task :camera_android_camerax:preDebugBuild UP-TO-DATE
+> Task :camera_android_camerax:writeDebugAarMetadata UP-TO-DATE
+> Task :flutter_plugin_android_lifecycle:preBuild UP-TO-DATE
+> Task :flutter_plugin_android_lifecycle:preDebugBuild UP-TO-DATE
+> Task :flutter_plugin_android_lifecycle:writeDebugAarMetadata UP-TO-DATE
+> Task :geolocator_android:preBuild UP-TO-DATE
+> Task :geolocator_android:preDebugBuild UP-TO-DATE
+> Task :geolocator_android:writeDebugAarMetadata UP-TO-DATE
+> Task :google_maps_flutter_android:preBuild UP-TO-DATE
+> Task :google_maps_flutter_android:preDebugBuild UP-TO-DATE
+> Task :google_maps_flutter_android:writeDebugAarMetadata UP-TO-DATE
+> Task :image_picker_android:preBuild UP-TO-DATE
+> Task :image_picker_android:preDebugBuild UP-TO-DATE
+> Task :image_picker_android:writeDebugAarMetadata UP-TO-DATE
+> Task :package_info_plus:preBuild UP-TO-DATE
+> Task :package_info_plus:preDebugBuild UP-TO-DATE
+> Task :package_info_plus:writeDebugAarMetadata UP-TO-DATE
+> Task :path_provider_android:preBuild UP-TO-DATE
+> Task :path_provider_android:preDebugBuild UP-TO-DATE
+> Task :path_provider_android:writeDebugAarMetadata UP-TO-DATE
+> Task :permission_handler_android:preBuild UP-TO-DATE
+> Task :permission_handler_android:preDebugBuild UP-TO-DATE
+> Task :permission_handler_android:writeDebugAarMetadata UP-TO-DATE
+> Task :tflite_flutter:preBuild UP-TO-DATE
+> Task :tflite_flutter:preDebugBuild UP-TO-DATE
+> Task :tflite_flutter:writeDebugAarMetadata UP-TO-DATE
+> Task :app:checkDebugAarMetadata UP-TO-DATE
+> Task :app:cleanMergeDebugAssets
+> Task :app:mergeDebugShaders UP-TO-DATE
+> Task :app:compileDebugShaders NO-SOURCE
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :camera_android_camerax:mergeDebugShaders UP-TO-DATE
+> Task :camera_android_camerax:compileDebugShaders NO-SOURCE
+> Task :camera_android_camerax:generateDebugAssets UP-TO-DATE
+> Task :camera_android_camerax:packageDebugAssets UP-TO-DATE
+> Task :flutter_plugin_android_lifecycle:mergeDebugShaders UP-TO-DATE
+> Task :flutter_plugin_android_lifecycle:compileDebugShaders NO-SOURCE
+> Task :flutter_plugin_android_lifecycle:generateDebugAssets UP-TO-DATE
+> Task :flutter_plugin_android_lifecycle:packageDebugAssets UP-TO-DATE
+> Task :geolocator_android:mergeDebugShaders UP-TO-DATE
+> Task :geolocator_android:compileDebugShaders NO-SOURCE
+> Task :geolocator_android:generateDebugAssets UP-TO-DATE
+> Task :geolocator_android:packageDebugAssets UP-TO-DATE
+> Task :google_maps_flutter_android:mergeDebugShaders UP-TO-DATE
+> Task :google_maps_flutter_android:compileDebugShaders NO-SOURCE
+> Task :google_maps_flutter_android:generateDebugAssets UP-TO-DATE
+> Task :google_maps_flutter_android:packageDebugAssets UP-TO-DATE
+> Task :image_picker_android:mergeDebugShaders UP-TO-DATE
+> Task :image_picker_android:compileDebugShaders NO-SOURCE
+> Task :image_picker_android:generateDebugAssets UP-TO-DATE
+> Task :image_picker_android:packageDebugAssets UP-TO-DATE
+> Task :package_info_plus:mergeDebugShaders UP-TO-DATE
+> Task :package_info_plus:compileDebugShaders NO-SOURCE
+> Task :package_info_plus:generateDebugAssets UP-TO-DATE
+> Task :package_info_plus:packageDebugAssets UP-TO-DATE
+> Task :path_provider_android:mergeDebugShaders UP-TO-DATE
+> Task :path_provider_android:compileDebugShaders NO-SOURCE
+> Task :path_provider_android:generateDebugAssets UP-TO-DATE
+> Task :path_provider_android:packageDebugAssets UP-TO-DATE
+> Task :permission_handler_android:mergeDebugShaders UP-TO-DATE
+> Task :permission_handler_android:compileDebugShaders NO-SOURCE
+> Task :permission_handler_android:generateDebugAssets UP-TO-DATE
+> Task :permission_handler_android:packageDebugAssets UP-TO-DATE
+> Task :tflite_flutter:mergeDebugShaders UP-TO-DATE
+> Task :tflite_flutter:compileDebugShaders NO-SOURCE
+> Task :tflite_flutter:generateDebugAssets UP-TO-DATE
+> Task :tflite_flutter:packageDebugAssets UP-TO-DATE
+> Task :app:mergeDebugAssets
+> Task :app:copyFlutterAssetsDebug
+> Task :app:generateDebugResValues UP-TO-DATE
+> Task :camera_android_camerax:generateDebugResValues UP-TO-DATE
+> Task :camera_android_camerax:generateDebugResources UP-TO-DATE
+> Task :camera_android_camerax:packageDebugResources UP-TO-DATE
+> Task :flutter_plugin_android_lifecycle:generateDebugResValues UP-TO-DATE
+> Task :flutter_plugin_android_lifecycle:generateDebugResources UP-TO-DATE
+> Task :flutter_plugin_android_lifecycle:packageDebugResources UP-TO-DATE
+> Task :geolocator_android:generateDebugResValues UP-TO-DATE
+> Task :geolocator_android:generateDebugResources UP-TO-DATE
+> Task :geolocator_android:packageDebugResources UP-TO-DATE
+> Task :google_maps_flutter_android:generateDebugResValues UP-TO-DATE
+> Task :google_maps_flutter_android:generateDebugResources UP-TO-DATE
+> Task :google_maps_flutter_android:packageDebugResources UP-TO-DATE
+> Task :image_picker_android:generateDebugResValues UP-TO-DATE
+> Task :image_picker_android:generateDebugResources UP-TO-DATE
+> Task :image_picker_android:packageDebugResources UP-TO-DATE
+> Task :package_info_plus:generateDebugResValues UP-TO-DATE
+> Task :package_info_plus:generateDebugResources UP-TO-DATE
+> Task :package_info_plus:packageDebugResources UP-TO-DATE
+> Task :path_provider_android:generateDebugResValues UP-TO-DATE
+> Task :path_provider_android:generateDebugResources UP-TO-DATE
+> Task :path_provider_android:packageDebugResources UP-TO-DATE
+> Task :permission_handler_android:generateDebugResValues UP-TO-DATE
+> Task :permission_handler_android:generateDebugResources UP-TO-DATE
+> Task :permission_handler_android:packageDebugResources UP-TO-DATE
+> Task :tflite_flutter:generateDebugResValues UP-TO-DATE
+> Task :tflite_flutter:generateDebugResources UP-TO-DATE
+> Task :tflite_flutter:packageDebugResources UP-TO-DATE
+> Task :app:mapDebugSourceSetPaths UP-TO-DATE
+> Task :app:generateDebugResources UP-TO-DATE
+> Task :app:mergeDebugResources UP-TO-DATE
+> Task :app:packageDebugResources UP-TO-DATE
+> Task :app:parseDebugLocalResources UP-TO-DATE
+> Task :app:createDebugCompatibleScreenManifests UP-TO-DATE
+> Task :app:extractDeepLinksDebug UP-TO-DATE
+> Task :camera_android_camerax:extractDeepLinksDebug UP-TO-DATE
+> Task :camera_android_camerax:processDebugManifest UP-TO-DATE
+> Task :flutter_plugin_android_lifecycle:extractDeepLinksDebug UP-TO-DATE
+> Task :flutter_plugin_android_lifecycle:processDebugManifest UP-TO-DATE
+> Task :geolocator_android:extractDeepLinksDebug UP-TO-DATE
+> Task :geolocator_android:processDebugManifest UP-TO-DATE
+> Task :google_maps_flutter_android:extractDeepLinksDebug UP-TO-DATE
+> Task :google_maps_flutter_android:processDebugManifest UP-TO-DATE
+> Task :image_picker_android:extractDeepLinksDebug UP-TO-DATE
+> Task :image_picker_android:processDebugManifest UP-TO-DATE
+> Task :package_info_plus:extractDeepLinksDebug UP-TO-DATE
+> Task :package_info_plus:processDebugManifest UP-TO-DATE
+> Task :path_provider_android:extractDeepLinksDebug UP-TO-DATE
+> Task :path_provider_android:processDebugManifest UP-TO-DATE
+> Task :permission_handler_android:extractDeepLinksDebug UP-TO-DATE
+> Task :permission_handler_android:processDebugManifest UP-TO-DATE
+> Task :tflite_flutter:extractDeepLinksDebug UP-TO-DATE
+> Task :tflite_flutter:processDebugManifest UP-TO-DATE
+> Task :app:processDebugMainManifest UP-TO-DATE
+> Task :app:outputDebugAppLinkSettings UP-TO-DATE
+> Task :app:processDebugManifest UP-TO-DATE
+> Task :app:processDebugManifestForPackage UP-TO-DATE
+> Task :camera_android_camerax:compileDebugLibraryResources UP-TO-DATE
+> Task :camera_android_camerax:parseDebugLocalResources UP-TO-DATE
+> Task :camera_android_camerax:generateDebugRFile UP-TO-DATE
+> Task :flutter_plugin_android_lifecycle:compileDebugLibraryResources UP-TO-DATE
+> Task :flutter_plugin_android_lifecycle:parseDebugLocalResources UP-TO-DATE
+> Task :flutter_plugin_android_lifecycle:generateDebugRFile UP-TO-DATE
+> Task :geolocator_android:compileDebugLibraryResources UP-TO-DATE
+> Task :geolocator_android:parseDebugLocalResources UP-TO-DATE
+> Task :geolocator_android:generateDebugRFile UP-TO-DATE
+> Task :google_maps_flutter_android:compileDebugLibraryResources UP-TO-DATE
+> Task :google_maps_flutter_android:parseDebugLocalResources UP-TO-DATE
+> Task :google_maps_flutter_android:generateDebugRFile UP-TO-DATE
+> Task :image_picker_android:compileDebugLibraryResources UP-TO-DATE
+> Task :image_picker_android:parseDebugLocalResources UP-TO-DATE
+> Task :image_picker_android:generateDebugRFile UP-TO-DATE
+> Task :package_info_plus:compileDebugLibraryResources UP-TO-DATE
+> Task :package_info_plus:parseDebugLocalResources UP-TO-DATE
+> Task :package_info_plus:generateDebugRFile UP-TO-DATE
+> Task :path_provider_android:compileDebugLibraryResources UP-TO-DATE
+> Task :path_provider_android:parseDebugLocalResources UP-TO-DATE
+> Task :path_provider_android:generateDebugRFile UP-TO-DATE
+> Task :permission_handler_android:compileDebugLibraryResources UP-TO-DATE
+> Task :permission_handler_android:parseDebugLocalResources UP-TO-DATE
+> Task :permission_handler_android:generateDebugRFile UP-TO-DATE
+> Task :tflite_flutter:compileDebugLibraryResources UP-TO-DATE
+> Task :tflite_flutter:parseDebugLocalResources UP-TO-DATE
+> Task :tflite_flutter:generateDebugRFile UP-TO-DATE
+> Task :app:processDebugResources UP-TO-DATE
+> Task :camera_android_camerax:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :camera_android_camerax:compileDebugKotlin UP-TO-DATE
+> Task :camera_android_camerax:javaPreCompileDebug UP-TO-DATE
+> Task :camera_android_camerax:compileDebugJavaWithJavac UP-TO-DATE
+> Task :camera_android_camerax:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :flutter_plugin_android_lifecycle:javaPreCompileDebug UP-TO-DATE
+> Task :flutter_plugin_android_lifecycle:compileDebugJavaWithJavac UP-TO-DATE
+> Task :flutter_plugin_android_lifecycle:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :geolocator_android:javaPreCompileDebug UP-TO-DATE
+> Task :geolocator_android:compileDebugJavaWithJavac UP-TO-DATE
+> Task :geolocator_android:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :google_maps_flutter_android:javaPreCompileDebug UP-TO-DATE
+> Task :google_maps_flutter_android:compileDebugJavaWithJavac UP-TO-DATE
+> Task :google_maps_flutter_android:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :image_picker_android:javaPreCompileDebug UP-TO-DATE
+> Task :image_picker_android:compileDebugJavaWithJavac UP-TO-DATE
+> Task :image_picker_android:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :package_info_plus:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :package_info_plus:javaPreCompileDebug UP-TO-DATE
+> Task :path_provider_android:javaPreCompileDebug UP-TO-DATE
+> Task :path_provider_android:compileDebugJavaWithJavac UP-TO-DATE
+> Task :path_provider_android:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :permission_handler_android:javaPreCompileDebug UP-TO-DATE
+> Task :permission_handler_android:compileDebugJavaWithJavac UP-TO-DATE
+> Task :tflite_flutter:javaPreCompileDebug
+> Task :app:javaPreCompileDebug
+> Task :tflite_flutter:compileDebugJavaWithJavac NO-SOURCE
+> Task :permission_handler_android:bundleLibCompileToJarDebug
+> Task :tflite_flutter:bundleLibCompileToJarDebug
+> Task :camera_android_camerax:processDebugJavaRes
+> Task :flutter_plugin_android_lifecycle:processDebugJavaRes NO-SOURCE
+> Task :geolocator_android:processDebugJavaRes NO-SOURCE
+> Task :google_maps_flutter_android:processDebugJavaRes NO-SOURCE
+> Task :image_picker_android:processDebugJavaRes NO-SOURCE
+> Task :path_provider_android:processDebugJavaRes NO-SOURCE
+> Task :permission_handler_android:processDebugJavaRes NO-SOURCE
+> Task :tflite_flutter:processDebugJavaRes NO-SOURCE
+
+> Task :package_info_plus:compileDebugKotlin FAILED
+e: org.jetbrains.kotlin.uti
+l.FileAnalysisException: 
+While analysing C:/Users/ay
+ush/AppData/Local/Pub/Cache
+/hosted/pub.dev/package_inf
+o_plus-9.0.0/android/src/ma
+in/kotlin/dev/fluttercommun
+ity/plus/packageinfo/Packag
+eInfoPlugin.kt:20:5: java.l
+ang.IllegalArgumentExceptio
+n: source must not be null
+	at org.jetbrains.kotlin.ut
+il.AnalysisExceptionsKt.wra
+pIntoFileAnalysisExceptionI
+fNeeded(AnalysisExceptions.
+kt:57)
+	at org.jetbrains.kotlin.fi
+r.FirCliExceptionHandler.ha
+ndleExceptionOnFileAnalysis
+(Utils.kt:249)
+	at org.jetbrains.kotlin.fi
+r.pipeline.AnalyseKt.runChe
+ckers(analyse.kt:46)
+	at org.jetbrains.kotlin.fi
+r.pipeline.FirUtilsKt.resol
+veAndCheckFir(firUtils.kt:7
+7)
+	at org.jetbrains.kotlin.fi
+r.pipeline.FirUtilsKt.build
+ResolveAndCheckFirViaLightT
+ree(firUtils.kt:88)
+	at org.jetbrains.kotlin.cl
+i.jvm.compiler.pipeline.Jvm
+CompilerPipelineKt.compileM
+oduleToAnalyzedFir(jvmCompi
+lerPipeline.kt:319)
+	at org.jetbrains.kotlin.cl
+i.jvm.compiler.pipeline.Jvm
+CompilerPipelineKt.compileM
+odulesUsingFrontendIrAndLig
+htTree(jvmCompilerPipeline.
+kt:118)
+	at org.jetbrains.kotlin.cl
+i.jvm.K2JVMCompiler.doExecu
+te(K2JVMCompiler.kt:148)
+	at org.jetbrains.kotlin.cl
+i.jvm.K2JVMCompiler.doExecu
+te(K2JVMCompiler.kt:43)
+	at org.jetbrains.kotlin.cl
+i.common.CLICompiler.execIm
+pl(CLICompiler.kt:103)
+	at org.jetbrains.kotlin.cl
+i.common.CLICompiler.execIm
+pl(CLICompiler.kt:49)
+	at org.jetbrains.kotlin.cl
+i.common.CLITool.exec(CLITo
+ol.kt:101)
+	at org.jetbrains.kotlin.in
+cremental.IncrementalJvmCom
+pilerRunner.runCompiler(Inc
+rementalJvmCompilerRunner.k
+t:464)
+	at org.jetbrains.kotlin.in
+cremental.IncrementalJvmCom
+pilerRunner.runCompiler(Inc
+rementalJvmCompilerRunner.k
+t:73)
+	at org.jetbrains.kotlin.in
+cremental.IncrementalCompil
+erRunner.doCompile(Incremen
+talCompilerRunner.kt:506)
+	at org.jetbrains.kotlin.in
+cremental.IncrementalCompil
+erRunner.compileImpl(Increm
+entalCompilerRunner.kt:423)
+	at org.jetbrains.kotlin.in
+cremental.IncrementalCompil
+erRunner.compileNonIncremen
+tally(IncrementalCompilerRu
+nner.kt:301)
+	at org.jetbrains.kotlin.in
+cremental.IncrementalCompil
+erRunner.compile(Incrementa
+lCompilerRunner.kt:129)
+	at org.jetbrains.kotlin.da
+emon.CompileServiceImplBase
+.execIncrementalCompiler(Co
+mpileServiceImpl.kt:675)
+	at org.jetbrains.kotlin.da
+emon.CompileServiceImplBase
+.access$execIncrementalComp
+iler(CompileServiceImpl.kt:
+92)
+	at org.jetbrains.kotlin.da
+emon.CompileServiceImpl.com
+pile(CompileServiceImpl.kt:
+1660)
+	at java.base/jdk.internal.
+reflect.DirectMethodHandleA
+ccessor.invoke(Unknown 
+Source)
+	at java.base/java.lang.ref
+lect.Method.invoke(Unknown 
+Source)
+	at java.rmi/sun.rmi.server
+.UnicastServerRef.dispatch(
+Unknown Source)
+	at java.rmi/sun.rmi.transp
+ort.Transport$1.run(Unknown
+ Source)
+	at java.rmi/sun.rmi.transp
+ort.Transport$1.run(Unknown
+ Source)
+	at java.base/java.security
+.AccessController.doPrivile
+ged(Unknown Source)
+	at java.rmi/sun.rmi.transp
+ort.Transport.serviceCall(U
+nknown Source)
+	at java.rmi/sun.rmi.transp
+ort.tcp.TCPTransport.handle
+Messages(Unknown Source)
+	at java.rmi/sun.rmi.transp
+ort.tcp.TCPTransport$Connec
+tionHandler.run0(Unknown 
+Source)
+	at java.rmi/sun.rmi.transp
+ort.tcp.TCPTransport$Connec
+tionHandler.lambda$run$0(Un
+known Source)
+	at java.base/java.security
+.AccessController.doPrivile
+ged(Unknown Source)
+	at java.rmi/sun.rmi.transp
+ort.tcp.TCPTransport$Connec
+tionHandler.run(Unknown 
+Source)
+	at java.base/java.util.con
+current.ThreadPoolExecutor.
+runWorker(Unknown Source)
+	at java.base/java.util.con
+current.ThreadPoolExecutor$
+Worker.run(Unknown Source)
+	at java.base/java.lang.Thr
+ead.run(Unknown Source)
+Caused by: java.lang.Illega
+lArgumentException: source 
+must not be null
+	at org.jetbrains.kotlin.di
+agnostics.KtDiagnosticRepor
+tHelpersKt.requireNotNull(K
+tDiagnosticReportHelpers.kt
+:68)
+	at org.jetbrains.kotlin.di
+agnostics.KtDiagnosticRepor
+tHelpersKt.reportOn(KtDiagn
+osticReportHelpers.kt:39)
+	at org.jetbrains.kotlin.di
+agnostics.KtDiagnosticRepor
+tHelpersKt.reportOn$default
+(KtDiagnosticReportHelpers.
+kt:31)
+	at org.jetbrains.kotlin.fi
+r.analysis.checkers.express
+ion.FirIncompatibleClassExp
+ressionChecker.checkSourceE
+lement(FirIncompatibleClass
+ExpressionChecker.kt:50)
+	at org.jetbrains.kotlin.fi
+r.analysis.checkers.express
+ion.FirIncompatibleClassExp
+ressionChecker.checkType$ch
+eckers(FirIncompatibleClass
+ExpressionChecker.kt:42)
+	at org.jetbrains.kotlin.fi
+r.analysis.checkers.type.Fi
+rIncompatibleClassTypeCheck
+er.check(FirIncompatibleCla
+ssTypeChecker.kt:17)
+	at org.jetbrains.kotlin.fi
+r.analysis.collectors.compo
+nents.TypeCheckersDiagnosti
+cComponent.check(TypeChecke
+rsDiagnosticComponent.kt:81
+)
+	at org.jetbrains.kotlin.fi
+r.analysis.collectors.compo
+nents.TypeCheckersDiagnosti
+cComponent.visitResolvedTyp
+eRef(TypeCheckersDiagnostic
+Component.kt:53)
+	at org.jetbrains.kotlin.fi
+r.analysis.collectors.compo
+nents.TypeCheckersDiagnosti
+cComponent.visitResolvedTyp
+eRef(TypeCheckersDiagnostic
+Component.kt:19)
+	at org.jetbrains.kotlin.fi
+r.types.FirResolvedTypeRef.
+accept(FirResolvedTypeRef.k
+t:28)
+	at org.jetbrains.kotlin.fi
+r.analysis.collectors.Check
+erRunningDiagnosticCollecto
+rVisitor.checkElement(Check
+erRunningDiagnosticCollecto
+rVisitor.kt:24)
+	at org.jetbrains.kotlin.fi
+r.analysis.collectors.Abstr
+actDiagnosticCollectorVisit
+or.visitResolvedTypeRef(Abs
+tractDiagnosticCollectorVis
+itor.kt:248)
+	at org.jetbrains.kotlin.fi
+r.analysis.collectors.Abstr
+actDiagnosticCollectorVisit
+or.visitResolvedTypeRef(Abs
+tractDiagnosticCollectorVis
+itor.kt:30)
+	at org.jetbrains.kotlin.fi
+r.types.FirResolvedTypeRef.
+accept(FirResolvedTypeRef.k
+t:28)
+	at org.jetbrains.kotlin.fi
+r.declarations.impl.FirSimp
+leFunctionImpl.acceptChildr
+en(FirSimpleFunctionImpl.kt
+:63)
+	at org.jetbrains.kotlin.fi
+r.analysis.collectors.Abstr
+actDiagnosticCollectorVisit
+or.visitNestedElements(Abst
+ractDiagnosticCollectorVisi
+tor.kt:38)
+	at org.jetbrains.kotlin.fi
+r.analysis.collectors.Abstr
+actDiagnosticCollectorVisit
+or.visitWithDeclarationAndR
+eceiver(AbstractDiagnosticC
+ollectorVisitor.kt:311)
+	at org.jetbrains.kotlin.fi
+r.analysis.collectors.Abstr
+actDiagnosticCollectorVisit
+or.visitSimpleFunction(Abst
+ractDiagnosticCollectorVisi
+tor.kt:118)
+	at org.jetbrains.kotlin.fi
+r.analysis.collectors.Abstr
+actDiagnosticCollectorVisit
+or.visitSimpleFunction(Abst
+ractDiagnosticCollectorVisi
+tor.kt:30)
+	at org.jetbrains.kotlin.fi
+r.declarations.FirSimpleFun
+ction.accept(FirSimpleFunct
+ion.kt:51)
+	at org.jetbrains.kotlin.fi
+r.declarations.impl.FirRegu
+larClassImpl.acceptChildren
+(FirRegularClassImpl.kt:63)
+	at org.jetbrains.kotlin.fi
+r.analysis.collectors.Abstr
+actDiagnosticCollectorVisit
+or.visitNestedElements(Abst
+ractDiagnosticCollectorVisi
+tor.kt:38)
+	at org.jetbrains.kotlin.fi
+r.analysis.collectors.Abstr
+actDiagnosticCollectorVisit
+or.visitWithDeclarationAndR
+eceiver(AbstractDiagnosticC
+ollectorVisitor.kt:311)
+	at org.jetbrains.kotlin.fi
+r.analysis.collectors.Abstr
+actDiagnosticCollectorVisit
+or.visitClassAndChildren(Ab
+stractDiagnosticCollectorVi
+sitor.kt:87)
+	at org.jetbrains.kotlin.fi
+r.analysis.collectors.Abstr
+actDiagnosticCollectorVisit
+or.visitRegularClass(Abstra
+ctDiagnosticCollectorVisito
+r.kt:92)
+	at org.jetbrains.kotlin.fi
+r.analysis.collectors.Abstr
+actDiagnosticCollectorVisit
+or.visitRegularClass(Abstra
+ctDiagnosticCollectorVisito
+r.kt:30)
+	at org.jetbrains.kotlin.fi
+r.declarations.FirRegularCl
+ass.accept(FirRegularClass.
+kt:48)
+	at org.jetbrains.kotlin.fi
+r.declarations.impl.FirFile
+Impl.acceptChildren(FirFile
+Impl.kt:57)
+	at org.jetbrains.kotlin.fi
+r.analysis.collectors.Abstr
+actDiagnosticCollectorVisit
+or.visitNestedElements(Abst
+ractDiagnosticCollectorVisi
+tor.kt:38)
+	at org.jetbrains.kotlin.fi
+r.analysis.collectors.Abstr
+actDiagnosticCollectorVisit
+or.visitFile(AbstractDiagno
+sticCollectorVisitor.kt:115
+1)
+	at org.jetbrains.kotlin.fi
+r.analysis.collectors.Abstr
+actDiagnosticCollectorVisit
+or.visitFile(AbstractDiagno
+sticCollectorVisitor.kt:30)
+	at org.jetbrains.kotlin.fi
+r.declarations.FirFile.acce
+pt(FirFile.kt:42)
+	at org.jetbrains.kotlin.fi
+r.analysis.collectors.Abstr
+actDiagnosticCollector.coll
+ectDiagnostics(AbstractDiag
+nosticCollector.kt:36)
+	at org.jetbrains.kotlin.fi
+r.pipeline.AnalyseKt.runChe
+ckers(analyse.kt:34)
+	... 33 more
+
+e: file:///C:/Users/ayush/.
+gradle/caches/8.10.2/transf
+orms/cca57d19a9a1568527c2ed
+fd43c04699/transformed/jeti
+fied-kotlin-stdlib-2.2.0.ja
+r!/META-INF/kotlin-stdlib-j
+dk7.kotlin_module Module 
+was compiled with an 
+incompatible version of 
+Kotlin. The binary version 
+of its metadata is 2.2.0, 
+expected version is 2.0.0.
+e: file:///C:/Users/ayush/.
+gradle/caches/8.10.2/transf
+orms/cca57d19a9a1568527c2ed
+fd43c04699/transformed/jeti
+fied-kotlin-stdlib-2.2.0.ja
+r!/META-INF/kotlin-stdlib-j
+dk8.kotlin_module Module 
+was compiled with an 
+incompatible version of 
+Kotlin. The binary version 
+of its metadata is 2.2.0, 
+expected version is 2.0.0.
+e: file:///C:/Users/ayush/.
+gradle/caches/8.10.2/transf
+orms/cca57d19a9a1568527c2ed
+fd43c04699/transformed/jeti
+fied-kotlin-stdlib-2.2.0.ja
+r!/META-INF/kotlin-stdlib.k
+otlin_module Module was 
+compiled with an 
+incompatible version of 
+Kotlin. The binary version 
+of its metadata is 2.2.0, 
+expected version is 2.0.0.
+
+> Task :app:compressDebugAssets
+> Task :app:checkDebugDuplicateClasses
+
+FAILURE: Build failed with 
+an exception.
+
+* What went wrong:
+Execution failed for task '
+:package_info_plus:compileD
+ebugKotlin'.
+> A failure occurred while 
+executing org.jetbrains.kot
+lin.compilerRunner.GradleCo
+mpilerRunnerWithWorkers$Gra
+dleKotlinCompilerWorkAction
+   > Internal compiler 
+error. See log for more 
+details
+
+* Try:
+> Run with --info or 
+--debug option to get more 
+log output.
+> Run with --scan to get 
+full insights.
+> Get more help at 
+https://help.gradle.org.
+
+* Exception is:
+org.gradle.api.tasks.TaskEx
+ecutionException: 
+Execution failed for task '
+:package_info_plus:compileD
+ebugKotlin'.
+	at org.gradle.api.internal
+.tasks.execution.ExecuteAct
+ionsTaskExecuter.lambda$exe
+cuteIfValid$1(ExecuteAction
+sTaskExecuter.java:130)
+	at org.gradle.internal.Try
+$Failure.ifSuccessfulOrElse
+(Try.java:293)
+	at org.gradle.api.internal
+.tasks.execution.ExecuteAct
+ionsTaskExecuter.executeIfV
+alid(ExecuteActionsTaskExec
+uter.java:128)
+	at org.gradle.api.internal
+.tasks.execution.ExecuteAct
+ionsTaskExecuter.execute(Ex
+ecuteActionsTaskExecuter.ja
+va:116)
+	at org.gradle.api.internal
+.tasks.execution.FinalizePr
+opertiesTaskExecuter.execut
+e(FinalizePropertiesTaskExe
+cuter.java:46)
+	at org.gradle.api.internal
+.tasks.execution.ResolveTas
+kExecutionModeExecuter.exec
+ute(ResolveTaskExecutionMod
+eExecuter.java:51)
+	at org.gradle.api.internal
+.tasks.execution.SkipTaskWi
+thNoActionsExecuter.execute
+(SkipTaskWithNoActionsExecu
+ter.java:57)
+	at org.gradle.api.internal
+.tasks.execution.SkipOnlyIf
+TaskExecuter.execute(SkipOn
+lyIfTaskExecuter.java:74)
+	at org.gradle.api.internal
+.tasks.execution.CatchExcep
+tionTaskExecuter.execute(Ca
+tchExceptionTaskExecuter.ja
+va:36)
+	at org.gradle.api.internal
+.tasks.execution.EventFirin
+gTaskExecuter$1.executeTask
+(EventFiringTaskExecuter.ja
+va:77)
+	at org.gradle.api.internal
+.tasks.execution.EventFirin
+gTaskExecuter$1.call(EventF
+iringTaskExecuter.java:55)
+	at org.gradle.api.internal
+.tasks.execution.EventFirin
+gTaskExecuter$1.call(EventF
+iringTaskExecuter.java:52)
+	at org.gradle.internal.ope
+rations.DefaultBuildOperati
+onRunner$CallableBuildOpera
+tionWorker.execute(DefaultB
+uildOperationRunner.java:20
+9)
+	at org.gradle.internal.ope
+rations.DefaultBuildOperati
+onRunner$CallableBuildOpera
+tionWorker.execute(DefaultB
+uildOperationRunner.java:20
+4)
+	at org.gradle.internal.ope
+rations.DefaultBuildOperati
+onRunner$2.execute(DefaultB
+uildOperationRunner.java:66
+)
+	at org.gradle.internal.ope
+rations.DefaultBuildOperati
+onRunner$2.execute(DefaultB
+uildOperationRunner.java:59
+)
+	at org.gradle.internal.ope
+rations.DefaultBuildOperati
+onRunner.execute(DefaultBui
+ldOperationRunner.java:166)
+	at org.gradle.internal.ope
+rations.DefaultBuildOperati
+onRunner.execute(DefaultBui
+ldOperationRunner.java:59)
+	at org.gradle.internal.ope
+rations.DefaultBuildOperati
+onRunner.call(DefaultBuildO
+perationRunner.java:53)
+	at org.gradle.api.internal
+.tasks.execution.EventFirin
+gTaskExecuter.execute(Event
+FiringTaskExecuter.java:52)
+	at org.gradle.execution.pl
+an.LocalTaskNodeExecutor.ex
+ecute(LocalTaskNodeExecutor
+.java:42)
+	at org.gradle.execution.ta
+skgraph.DefaultTaskExecutio
+nGraph$InvokeNodeExecutorsA
+ction.execute(DefaultTaskEx
+ecutionGraph.java:331)
+	at org.gradle.execution.ta
+skgraph.DefaultTaskExecutio
+nGraph$InvokeNodeExecutorsA
+ction.execute(DefaultTaskEx
+ecutionGraph.java:318)
+	at org.gradle.execution.ta
+skgraph.DefaultTaskExecutio
+nGraph$BuildOperationAwareE
+xecutionAction.lambda$execu
+te$0(DefaultTaskExecutionGr
+aph.java:314)
+	at org.gradle.internal.ope
+rations.CurrentBuildOperati
+onRef.with(CurrentBuildOper
+ationRef.java:85)
+	at org.gradle.execution.ta
+skgraph.DefaultTaskExecutio
+nGraph$BuildOperationAwareE
+xecutionAction.execute(Defa
+ultTaskExecutionGraph.java:
+314)
+	at org.gradle.execution.ta
+skgraph.DefaultTaskExecutio
+nGraph$BuildOperationAwareE
+xecutionAction.execute(Defa
+ultTaskExecutionGraph.java:
+303)
+	at org.gradle.execution.pl
+an.DefaultPlanExecutor$Exec
+utorWorker.execute(DefaultP
+lanExecutor.java:459)
+	at org.gradle.execution.pl
+an.DefaultPlanExecutor$Exec
+utorWorker.run(DefaultPlanE
+xecutor.java:376)
+	at org.gradle.internal.con
+current.ExecutorPolicy$Catc
+hAndRecordFailures.onExecut
+e(ExecutorPolicy.java:64)
+	at org.gradle.internal.con
+current.AbstractManagedExec
+utor$1.run(AbstractManagedE
+xecutor.java:48)
+Caused by: org.gradle.worke
+rs.internal.DefaultWorkerEx
+ecutor$WorkExecutionExcepti
+on: A failure occurred 
+while executing org.jetbrai
+ns.kotlin.compilerRunner.Gr
+adleCompilerRunnerWithWorke
+rs$GradleKotlinCompilerWork
+Action
+	at org.gradle.workers.inte
+rnal.DefaultWorkerExecutor$
+WorkItemExecution.waitForCo
+mpletion(DefaultWorkerExecu
+tor.java:287)
+	at org.gradle.internal.wor
+k.DefaultAsyncWorkTracker.l
+ambda$waitForItemsAndGather
+Failures$2(DefaultAsyncWork
+Tracker.java:130)
+	at org.gradle.internal.Fac
+tories$1.create(Factories.j
+ava:31)
+	at org.gradle.internal.wor
+k.DefaultWorkerLeaseService
+.withoutLocks(DefaultWorker
+LeaseService.java:335)
+	at org.gradle.internal.wor
+k.DefaultWorkerLeaseService
+.withoutLocks(DefaultWorker
+LeaseService.java:318)
+	at org.gradle.internal.wor
+k.DefaultWorkerLeaseService
+.withoutLock(DefaultWorkerL
+easeService.java:323)
+	at org.gradle.internal.wor
+k.DefaultAsyncWorkTracker.w
+aitForItemsAndGatherFailure
+s(DefaultAsyncWorkTracker.j
+ava:126)
+	at org.gradle.internal.wor
+k.DefaultAsyncWorkTracker.w
+aitForItemsAndGatherFailure
+s(DefaultAsyncWorkTracker.j
+ava:92)
+	at org.gradle.internal.wor
+k.DefaultAsyncWorkTracker.w
+aitForAll(DefaultAsyncWorkT
+racker.java:78)
+	at org.gradle.internal.wor
+k.DefaultAsyncWorkTracker.w
+aitForCompletion(DefaultAsy
+ncWorkTracker.java:66)
+	at org.gradle.api.internal
+.tasks.execution.TaskExecut
+ion$3.run(TaskExecution.jav
+a:252)
+	at org.gradle.internal.ope
+rations.DefaultBuildOperati
+onRunner$1.execute(DefaultB
+uildOperationRunner.java:29
+)
+	at org.gradle.internal.ope
+rations.DefaultBuildOperati
+onRunner$1.execute(DefaultB
+uildOperationRunner.java:26
+)
+	at org.gradle.internal.ope
+rations.DefaultBuildOperati
+onRunner$2.execute(DefaultB
+uildOperationRunner.java:66
+)
+	at org.gradle.internal.ope
+rations.DefaultBuildOperati
+onRunner$2.execute(DefaultB
+uildOperationRunner.java:59
+)
+	at org.gradle.internal.ope
+rations.DefaultBuildOperati
+onRunner.execute(DefaultBui
+ldOperationRunner.java:166)
+	at org.gradle.internal.ope
+rations.DefaultBuildOperati
+onRunner.execute(DefaultBui
+ldOperationRunner.java:59)
+	at org.gradle.internal.ope
+rations.DefaultBuildOperati
+onRunner.run(DefaultBuildOp
+erationRunner.java:47)
+	at org.gradle.api.internal
+.tasks.execution.TaskExecut
+ion.executeAction(TaskExecu
+tion.java:229)
+	at org.gradle.api.internal
+.tasks.execution.TaskExecut
+ion.executeActions(TaskExec
+ution.java:212)
+	at org.gradle.api.internal
+.tasks.execution.TaskExecut
+ion.executeWithPreviousOutp
+utFiles(TaskExecution.java:
+195)
+	at org.gradle.api.internal
+.tasks.execution.TaskExecut
+ion.execute(TaskExecution.j
+ava:162)
+	at org.gradle.internal.exe
+cution.steps.ExecuteStep.ex
+ecuteInternal(ExecuteStep.j
+ava:105)
+	at org.gradle.internal.exe
+cution.steps.ExecuteStep.ac
+cess$000(ExecuteStep.java:4
+4)
+	at org.gradle.internal.exe
+cution.steps.ExecuteStep$1.
+call(ExecuteStep.java:59)
+	at org.gradle.internal.exe
+cution.steps.ExecuteStep$1.
+call(ExecuteStep.java:56)
+	at org.gradle.internal.ope
+rations.DefaultBuildOperati
+onRunner$CallableBuildOpera
+tionWorker.execute(DefaultB
+uildOperationRunner.java:20
+9)
+	at org.gradle.internal.ope
+rations.DefaultBuildOperati
+onRunner$CallableBuildOpera
+tionWorker.execute(DefaultB
+uildOperationRunner.java:20
+4)
+	at org.gradle.internal.ope
+rations.DefaultBuildOperati
+onRunner$2.execute(DefaultB
+uildOperationRunner.java:66
+)
+	at org.gradle.internal.ope
+rations.DefaultBuildOperati
+onRunner$2.execute(DefaultB
+uildOperationRunner.java:59
+)
+	at org.gradle.internal.ope
+rations.DefaultBuildOperati
+onRunner.execute(DefaultBui
+ldOperationRunner.java:166)
+	at org.gradle.internal.ope
+rations.DefaultBuildOperati
+onRunner.execute(DefaultBui
+ldOperationRunner.java:59)
+	at org.gradle.internal.ope
+rations.DefaultBuildOperati
+onRunner.call(DefaultBuildO
+perationRunner.java:53)
+	at org.gradle.internal.exe
+cution.steps.ExecuteStep.ex
+ecute(ExecuteStep.java:56)
+	at org.gradle.internal.exe
+cution.steps.ExecuteStep.ex
+ecute(ExecuteStep.java:44)
+	at org.gradle.internal.exe
+cution.steps.CancelExecutio
+nStep.execute(CancelExecuti
+onStep.java:42)
+	at org.gradle.internal.exe
+cution.steps.TimeoutStep.ex
+ecuteWithoutTimeout(Timeout
+Step.java:75)
+	at org.gradle.internal.exe
+cution.steps.TimeoutStep.ex
+ecute(TimeoutStep.java:55)
+	at org.gradle.internal.exe
+cution.steps.PreCreateOutpu
+tParentsStep.execute(PreCre
+ateOutputParentsStep.java:5
+0)
+	at org.gradle.internal.exe
+cution.steps.PreCreateOutpu
+tParentsStep.execute(PreCre
+ateOutputParentsStep.java:2
+8)
+	at org.gradle.internal.exe
+cution.steps.RemovePrevious
+OutputsStep.execute(RemoveP
+reviousOutputsStep.java:67)
+	at org.gradle.internal.exe
+cution.steps.RemovePrevious
+OutputsStep.execute(RemoveP
+reviousOutputsStep.java:37)
+	at org.gradle.internal.exe
+cution.steps.BroadcastChang
+ingOutputsStep.execute(Broa
+dcastChangingOutputsStep.ja
+va:61)
+	at org.gradle.internal.exe
+cution.steps.BroadcastChang
+ingOutputsStep.execute(Broa
+dcastChangingOutputsStep.ja
+va:26)
+	at org.gradle.internal.exe
+cution.steps.CaptureOutputs
+AfterExecutionStep.execute(
+CaptureOutputsAfterExecutio
+nStep.java:69)
+	at org.gradle.internal.exe
+cution.steps.CaptureOutputs
+AfterExecutionStep.execute(
+CaptureOutputsAfterExecutio
+nStep.java:46)
+	at org.gradle.internal.exe
+cution.steps.ResolveInputCh
+angesStep.execute(ResolveIn
+putChangesStep.java:40)
+	at org.gradle.internal.exe
+cution.steps.ResolveInputCh
+angesStep.execute(ResolveIn
+putChangesStep.java:29)
+	at org.gradle.internal.exe
+cution.steps.BuildCacheStep
+.executeWithoutCache(BuildC
+acheStep.java:189)
+	at org.gradle.internal.exe
+cution.steps.BuildCacheStep
+.lambda$execute$1(BuildCach
+eStep.java:75)
+	at org.gradle.internal.Eit
+her$Right.fold(Either.java:
+175)
+	at org.gradle.internal.exe
+cution.caching.CachingState
+.fold(CachingState.java:62)
+	at org.gradle.internal.exe
+cution.steps.BuildCacheStep
+.execute(BuildCacheStep.jav
+a:73)
+	at org.gradle.internal.exe
+cution.steps.BuildCacheStep
+.execute(BuildCacheStep.jav
+a:48)
+	at org.gradle.internal.exe
+cution.steps.StoreExecution
+StateStep.execute(StoreExec
+utionStateStep.java:46)
+	at org.gradle.internal.exe
+cution.steps.StoreExecution
+StateStep.execute(StoreExec
+utionStateStep.java:35)
+	at org.gradle.internal.exe
+cution.steps.SkipUpToDateSt
+ep.executeBecause(SkipUpToD
+ateStep.java:75)
+	at org.gradle.internal.exe
+cution.steps.SkipUpToDateSt
+ep.lambda$execute$2(SkipUpT
+oDateStep.java:53)
+	at org.gradle.internal.exe
+cution.steps.SkipUpToDateSt
+ep.execute(SkipUpToDateStep
+.java:53)
+	at org.gradle.internal.exe
+cution.steps.SkipUpToDateSt
+ep.execute(SkipUpToDateStep
+.java:35)
+	at org.gradle.internal.exe
+cution.steps.legacy.MarkSna
+pshottingInputsFinishedStep
+.execute(MarkSnapshottingIn
+putsFinishedStep.java:37)
+	at org.gradle.internal.exe
+cution.steps.legacy.MarkSna
+pshottingInputsFinishedStep
+.execute(MarkSnapshottingIn
+putsFinishedStep.java:27)
+	at org.gradle.internal.exe
+cution.steps.ResolveIncreme
+ntalCachingStateStep.execut
+eDelegate(ResolveIncrementa
+lCachingStateStep.java:49)
+	at org.gradle.internal.exe
+cution.steps.ResolveIncreme
+ntalCachingStateStep.execut
+eDelegate(ResolveIncrementa
+lCachingStateStep.java:27)
+	at org.gradle.internal.exe
+cution.steps.AbstractResolv
+eCachingStateStep.execute(A
+bstractResolveCachingStateS
+tep.java:71)
+	at org.gradle.internal.exe
+cution.steps.AbstractResolv
+eCachingStateStep.execute(A
+bstractResolveCachingStateS
+tep.java:39)
+	at org.gradle.internal.exe
+cution.steps.ResolveChanges
+Step.execute(ResolveChanges
+Step.java:65)
+	at org.gradle.internal.exe
+cution.steps.ResolveChanges
+Step.execute(ResolveChanges
+Step.java:36)
+	at org.gradle.internal.exe
+cution.steps.ValidateStep.e
+xecute(ValidateStep.java:10
+7)
+	at org.gradle.internal.exe
+cution.steps.ValidateStep.e
+xecute(ValidateStep.java:56
+)
+	at org.gradle.internal.exe
+cution.steps.AbstractCaptur
+eStateBeforeExecutionStep.e
+xecute(AbstractCaptureState
+BeforeExecutionStep.java:64
+)
+	at org.gradle.internal.exe
+cution.steps.AbstractCaptur
+eStateBeforeExecutionStep.e
+xecute(AbstractCaptureState
+BeforeExecutionStep.java:43
+)
+	at org.gradle.internal.exe
+cution.steps.AbstractSkipEm
+ptyWorkStep.executeWithNonE
+mptySources(AbstractSkipEmp
+tyWorkStep.java:125)
+	at org.gradle.internal.exe
+cution.steps.AbstractSkipEm
+ptyWorkStep.execute(Abstrac
+tSkipEmptyWorkStep.java:61)
+	at org.gradle.internal.exe
+cution.steps.AbstractSkipEm
+ptyWorkStep.execute(Abstrac
+tSkipEmptyWorkStep.java:36)
+	at org.gradle.internal.exe
+cution.steps.legacy.MarkSna
+pshottingInputsStartedStep.
+execute(MarkSnapshottingInp
+utsStartedStep.java:38)
+	at org.gradle.internal.exe
+cution.steps.LoadPreviousEx
+ecutionStateStep.execute(Lo
+adPreviousExecutionStateSte
+p.java:36)
+	at org.gradle.internal.exe
+cution.steps.LoadPreviousEx
+ecutionStateStep.execute(Lo
+adPreviousExecutionStateSte
+p.java:23)
+	at org.gradle.internal.exe
+cution.steps.HandleStaleOut
+putsStep.execute(HandleStal
+eOutputsStep.java:75)
+	at org.gradle.internal.exe
+cution.steps.HandleStaleOut
+putsStep.execute(HandleStal
+eOutputsStep.java:41)
+	at org.gradle.internal.exe
+cution.steps.AssignMutableW
+orkspaceStep.lambda$execute
+$0(AssignMutableWorkspaceSt
+ep.java:35)
+	at org.gradle.api.internal
+.tasks.execution.TaskExecut
+ion$4.withWorkspace(TaskExe
+cution.java:289)
+	at org.gradle.internal.exe
+cution.steps.AssignMutableW
+orkspaceStep.execute(Assign
+MutableWorkspaceStep.java:3
+1)
+	at org.gradle.internal.exe
+cution.steps.AssignMutableW
+orkspaceStep.execute(Assign
+MutableWorkspaceStep.java:2
+2)
+	at org.gradle.internal.exe
+cution.steps.ChoosePipeline
+Step.execute(ChoosePipeline
+Step.java:40)
+	at org.gradle.internal.exe
+cution.steps.ChoosePipeline
+Step.execute(ChoosePipeline
+Step.java:23)
+	at org.gradle.internal.exe
+cution.steps.ExecuteWorkBui
+ldOperationFiringStep.lambd
+a$execute$2(ExecuteWorkBuil
+dOperationFiringStep.java:6
+7)
+	at org.gradle.internal.exe
+cution.steps.ExecuteWorkBui
+ldOperationFiringStep.execu
+te(ExecuteWorkBuildOperatio
+nFiringStep.java:67)
+	at org.gradle.internal.exe
+cution.steps.ExecuteWorkBui
+ldOperationFiringStep.execu
+te(ExecuteWorkBuildOperatio
+nFiringStep.java:39)
+	at org.gradle.internal.exe
+cution.steps.IdentityCacheS
+tep.execute(IdentityCacheSt
+ep.java:46)
+	at org.gradle.internal.exe
+cution.steps.IdentityCacheS
+tep.execute(IdentityCacheSt
+ep.java:34)
+	at org.gradle.internal.exe
+cution.steps.IdentifyStep.e
+xecute(IdentifyStep.java:48
+)
+	at org.gradle.internal.exe
+cution.steps.IdentifyStep.e
+xecute(IdentifyStep.java:35
+)
+	at org.gradle.internal.exe
+cution.impl.DefaultExecutio
+nEngine$1.execute(DefaultEx
+ecutionEngine.java:61)
+	at org.gradle.api.internal
+.tasks.execution.ExecuteAct
+ionsTaskExecuter.executeIfV
+alid(ExecuteActionsTaskExec
+uter.java:127)
+	at org.gradle.api.internal
+.tasks.execution.ExecuteAct
+ionsTaskExecuter.execute(Ex
+ecuteActionsTaskExecuter.ja
+va:116)
+	at org.gradle.api.internal
+.tasks.execution.FinalizePr
+opertiesTaskExecuter.execut
+e(FinalizePropertiesTaskExe
+cuter.java:46)
+	at org.gradle.api.internal
+.tasks.execution.ResolveTas
+kExecutionModeExecuter.exec
+ute(ResolveTaskExecutionMod
+eExecuter.java:51)
+	at org.gradle.api.internal
+.tasks.execution.SkipTaskWi
+thNoActionsExecuter.execute
+(SkipTaskWithNoActionsExecu
+ter.java:57)
+	at org.gradle.api.internal
+.tasks.execution.SkipOnlyIf
+TaskExecuter.execute(SkipOn
+lyIfTaskExecuter.java:74)
+	at org.gradle.api.internal
+.tasks.execution.CatchExcep
+tionTaskExecuter.execute(Ca
+tchExceptionTaskExecuter.ja
+va:36)
+	at org.gradle.api.internal
+.tasks.execution.EventFirin
+gTaskExecuter$1.executeTask
+(EventFiringTaskExecuter.ja
+va:77)
+	at org.gradle.api.internal
+.tasks.execution.EventFirin
+gTaskExecuter$1.call(EventF
+iringTaskExecuter.java:55)
+	at org.gradle.api.internal
+.tasks.execution.EventFirin
+gTaskExecuter$1.call(EventF
+iringTaskExecuter.java:52)
+	at org.gradle.internal.ope
+rations.DefaultBuildOperati
+onRunner$CallableBuildOpera
+tionWorker.execute(DefaultB
+uildOperationRunner.java:20
+9)
+	at org.gradle.internal.ope
+rations.DefaultBuildOperati
+onRunner$CallableBuildOpera
+tionWorker.execute(DefaultB
+uildOperationRunner.java:20
+4)
+	at org.gradle.internal.ope
+rations.DefaultBuildOperati
+onRunner$2.execute(DefaultB
+uildOperationRunner.java:66
+)
+	at org.gradle.internal.ope
+rations.DefaultBuildOperati
+onRunner$2.execute(DefaultB
+uildOperationRunner.java:59
+)
+	at org.gradle.internal.ope
+rations.DefaultBuildOperati
+onRunner.execute(DefaultBui
+ldOperationRunner.java:166)
+	at org.gradle.internal.ope
+rations.DefaultBuildOperati
+onRunner.execute(DefaultBui
+ldOperationRunner.java:59)
+	at org.gradle.internal.ope
+rations.DefaultBuildOperati
+onRunner.call(DefaultBuildO
+perationRunner.java:53)
+	at org.gradle.api.internal
+.tasks.execution.EventFirin
+gTaskExecuter.execute(Event
+FiringTaskExecuter.java:52)
+	at org.gradle.execution.pl
+an.LocalTaskNodeExecutor.ex
+ecute(LocalTaskNodeExecutor
+.java:42)
+	at org.gradle.execution.ta
+skgraph.DefaultTaskExecutio
+nGraph$InvokeNodeExecutorsA
+ction.execute(DefaultTaskEx
+ecutionGraph.java:331)
+	at org.gradle.execution.ta
+skgraph.DefaultTaskExecutio
+nGraph$InvokeNodeExecutorsA
+ction.execute(DefaultTaskEx
+ecutionGraph.java:318)
+	at org.gradle.execution.ta
+skgraph.DefaultTaskExecutio
+nGraph$BuildOperationAwareE
+xecutionAction.lambda$execu
+te$0(DefaultTaskExecutionGr
+aph.java:314)
+	at org.gradle.internal.ope
+rations.CurrentBuildOperati
+onRef.with(CurrentBuildOper
+ationRef.java:85)
+	at org.gradle.execution.ta
+skgraph.DefaultTaskExecutio
+nGraph$BuildOperationAwareE
+xecutionAction.execute(Defa
+ultTaskExecutionGraph.java:
+314)
+	at org.gradle.execution.ta
+skgraph.DefaultTaskExecutio
+nGraph$BuildOperationAwareE
+xecutionAction.execute(Defa
+ultTaskExecutionGraph.java:
+303)
+	at org.gradle.execution.pl
+an.DefaultPlanExecutor$Exec
+utorWorker.execute(DefaultP
+lanExecutor.java:459)
+	at org.gradle.execution.pl
+an.DefaultPlanExecutor$Exec
+utorWorker.run(DefaultPlanE
+xecutor.java:376)
+	at org.gradle.internal.con
+current.ExecutorPolicy$Catc
+hAndRecordFailures.onExecut
+e(ExecutorPolicy.java:64)
+	at org.gradle.internal.con
+current.AbstractManagedExec
+utor$1.run(AbstractManagedE
+xecutor.java:48)
+Caused by: org.jetbrains.ko
+tlin.gradle.tasks.FailedCom
+pilationException: 
+Internal compiler error. 
+See log for more details
+	at org.jetbrains.kotlin.gr
+adle.tasks.TasksUtilsKt.thr
+owExceptionIfCompilationFai
+led(tasksUtils.kt:22)
+	at org.jetbrains.kotlin.co
+mpilerRunner.GradleKotlinCo
+mpilerWork.run(GradleKotlin
+CompilerWork.kt:119)
+	at org.jetbrains.kotlin.co
+mpilerRunner.GradleCompiler
+RunnerWithWorkers$GradleKot
+linCompilerWorkAction.execu
+te(GradleCompilerRunnerWith
+Workers.kt:76)
+	at org.gradle.workers.inte
+rnal.DefaultWorkerServer.ex
+ecute(DefaultWorkerServer.j
+ava:63)
+	at org.gradle.workers.inte
+rnal.NoIsolationWorkerFacto
+ry$1$1.create(NoIsolationWo
+rkerFactory.java:66)
+	at org.gradle.workers.inte
+rnal.NoIsolationWorkerFacto
+ry$1$1.create(NoIsolationWo
+rkerFactory.java:62)
+	at org.gradle.internal.cla
+ssloader.ClassLoaderUtils.e
+xecuteInClassloader(ClassLo
+aderUtils.java:100)
+	at org.gradle.workers.inte
+rnal.NoIsolationWorkerFacto
+ry$1.lambda$execute$0(NoIso
+lationWorkerFactory.java:62
+)
+	at org.gradle.workers.inte
+rnal.AbstractWorker$1.call(
+AbstractWorker.java:44)
+	at org.gradle.workers.inte
+rnal.AbstractWorker$1.call(
+AbstractWorker.java:41)
+	at org.gradle.internal.ope
+rations.DefaultBuildOperati
+onRunner$CallableBuildOpera
+tionWorker.execute(DefaultB
+uildOperationRunner.java:20
+9)
+	at org.gradle.internal.ope
+rations.DefaultBuildOperati
+onRunner$CallableBuildOpera
+tionWorker.execute(DefaultB
+uildOperationRunner.java:20
+4)
+	at org.gradle.internal.ope
+rations.DefaultBuildOperati
+onRunner$2.execute(DefaultB
+uildOperationRunner.java:66
+)
+	at org.gradle.internal.ope
+rations.DefaultBuildOperati
+onRunner$2.execute(DefaultB
+uildOperationRunner.java:59
+)
+	at org.gradle.internal.ope
+rations.DefaultBuildOperati
+onRunner.execute(DefaultBui
+ldOperationRunner.java:166)
+	at org.gradle.internal.ope
+rations.DefaultBuildOperati
+onRunner.execute(DefaultBui
+ldOperationRunner.java:59)
+	at org.gradle.internal.ope
+rations.DefaultBuildOperati
+onRunner.call(DefaultBuildO
+perationRunner.java:53)
+	at org.gradle.workers.inte
+rnal.AbstractWorker.execute
+WrappedInBuildOperation(Abs
+tractWorker.java:41)
+	at org.gradle.workers.inte
+rnal.NoIsolationWorkerFacto
+ry$1.execute(NoIsolationWor
+kerFactory.java:59)
+	at org.gradle.workers.inte
+rnal.DefaultWorkerExecutor.
+lambda$submitWork$0(Default
+WorkerExecutor.java:174)
+	at org.gradle.internal.wor
+k.DefaultConditionalExecuti
+onQueue$ExecutionRunner.run
+Execution(DefaultConditiona
+lExecutionQueue.java:194)
+	at org.gradle.internal.wor
+k.DefaultConditionalExecuti
+onQueue$ExecutionRunner.acc
+ess$700(DefaultConditionalE
+xecutionQueue.java:127)
+	at org.gradle.internal.wor
+k.DefaultConditionalExecuti
+onQueue$ExecutionRunner$1.r
+un(DefaultConditionalExecut
+ionQueue.java:169)
+	at org.gradle.internal.Fac
+tories$1.create(Factories.j
+ava:31)
+	at org.gradle.internal.wor
+k.DefaultWorkerLeaseService
+.withLocks(DefaultWorkerLea
+seService.java:263)
+	at org.gradle.internal.wor
+k.DefaultWorkerLeaseService
+.runAsWorkerThread(DefaultW
+orkerLeaseService.java:127)
+	at org.gradle.internal.wor
+k.DefaultWorkerLeaseService
+.runAsWorkerThread(DefaultW
+orkerLeaseService.java:132)
+	at org.gradle.internal.wor
+k.DefaultConditionalExecuti
+onQueue$ExecutionRunner.run
+Batch(DefaultConditionalExe
+cutionQueue.java:164)
+	at org.gradle.internal.wor
+k.DefaultConditionalExecuti
+onQueue$ExecutionRunner.run
+(DefaultConditionalExecutio
+nQueue.java:133)
+	... 2 more
+
+
+BUILD FAILED in 52s
+155 actionable tasks: 14 executed, 141 up-to-date
