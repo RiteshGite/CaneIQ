@@ -1,62 +1,116 @@
-# Project Meeting Log
+<p align="center"><img src="frontend/assets/images/app_logo.png" width="100" alt="CaneIQ logo"></p>
 
-## Meeting 1
+# CaneIQ · Sugarcane field monitoring
 
-**Date:** 21/09/2026
+CaneIQ helps growers map sugarcane fields, check local weather, inspect satellite observations and screen leaf photos. The Android app supports English, Marathi and Hindi. The API runs on your computer, so you can try the app on a virtual phone or a USB-connected Android device.
 
-### Discussion Topic
+[Android app](frontend/README.md) · [API and credentials](backend/README.md) · [ML training](ml/README.md) · [Troubleshooting](#troubleshooting)
 
-- Dataset downloaded from **Mendeley**.
-- Dataset size: **745 MB**
-- Dataset format: **JPG**
-- Total number of images: **6748**
-- Dataset contains **RGB Sugarcane Leaf Images**.
-- Images were **preprocessed, normalized and cropped**.
-- Infected Images: **6318**
-- Healthy Images: **430 (6.5%)**
-- The dataset is **imbalanced**.
-- **SMOTE** is required for handling the imbalanced data.
+## What happens when you use the app
 
-### Remark by Guide
+| Screen | How it works |
+| --- | --- |
+| Home | Shows locally saved fields and current weather. Before you save a field, weather uses device GPS. After that, it uses the newest field’s center. |
+| Field Mapping | Find a village or paste latitude and longitude, choose satellite or street view, mark at least three corners and save a named boundary. |
+| Insights | Combines weather with the field’s average vegetation index (NDVI) from Sentinel-2. The overlay represents one field-wide status. |
+| Forecast | Shows four days of forecast data and weather-based risk alerts. These alerts are screening rules, not confirmed diagnoses. |
+| Image Help | Sends a photo to the local API for a quality check and six-class EfficientNet-B1 inference. Uncertain predictions offer a retry and general preventive guidance. |
+| Ask to AI | Uses the saved field and a Gemini API key to answer sugarcane questions. |
 
-The guide suggested studying **feature extraction techniques** suitable for classification algorithms.
+## How the components fit together
 
-#### Color Features
-- RGB
-- HSV
-- LBP
-- Histogram
+```mermaid
+flowchart LR
+    A[Flutter app] <-->|Field boundaries| H[(Hive on device)]
+    A -->|USB or emulator via ADB| B[FastAPI on port 8000]
+    A --> C[Map tiles, place search and forecast]
+    B --> D[Open-Meteo]
+    B --> E[Google Earth Engine]
+    B --> F[Gemini]
+    B --> G[Six-class PyTorch model]
+    I[ML notebooks] --> J[Separate eleven-class checkpoint]
+```
 
-#### Texture Features
-- GLCM
-- LBP
+| Directory | Contents |
+| --- | --- |
+| [frontend/](frontend/) | Flutter screens, local storage, translations, Android build and tests |
+| [backend/](backend/) | FastAPI routes, weather and satellite services, leaf inference and the app checkpoint |
+| [ml/](ml/) | Dataset preparation, exploratory analysis, training, evaluation and sample images |
 
-#### Shape Features
-- Area
-- Width
-- Edge
+**Model compatibility.** The app works with the included six-class checkpoint. The imported research pipeline trains an eleven-class model with different preprocessing and a different classifier. Both files have the same name. Keep them in their respective folders. [Read the handoff notes](ml/README.md#model-compatibility) before switching models.
 
-**Next Visit:** 23/09/2026
+## Quick start
 
----
+Tested on Fedora with Flutter 3.41.2, Dart 3.11, Python 3.12, JDK 17 and the Android SDK. Install Android Studio, Flutter and Android SDK Platform 36 with Platform Tools. Use `flutter doctor -v` to check the Android toolchain. The first build may download the NDK, CMake and additional SDK components.
 
-## Meeting 2
+### 1. Prepare the project once
 
-**Date:** 23/09/2026
+```bash
+git clone https://github.com/RiteshGite/CaneIQ.git
+cd CaneIQ
+python3.12 -m venv backend/venv
+backend/venv/bin/python -m pip install --upgrade pip
+backend/venv/bin/python -m pip install -r backend/requirements.txt
+cp -n backend/.env.example backend/.env
+(cd frontend && flutter pub get)
+flutter doctor -v
+```
 
-### Discussion Topic
+On a CPU-only laptop, see the [smaller PyTorch installation](backend/README.md#installation) before installing requirements. No training is needed. Weather, mapping and leaf inference can run without cloud keys. Configure [Earth Engine and Gemini](backend/README.md#configuration) for satellite analysis and chat. Keep all credentials on the backend.
 
-#### Feature Extraction
+### 2A. Run on an Android emulator
 
-- For imbalanced data, **SMOTE** is applicable for balancing image data.
-- **EfficientNet** can be used to extract features automatically.
-- EfficientNet can perform **automatic feature extraction** from images.
+In Android Studio’s Device Manager, create an **x86_64** virtual phone. The Linux launcher uses `Pixel_8a` by default. Run these commands from the repository root.
 
-### Remark by Guide
+```bash
+./run-android.sh
+```
 
-- **PCA (Principal Component Analysis)** can be used for feature reduction.
-- Study the above concepts properly.
-- Identify the **most suitable technique** for the given problem statement.
-- Study **Ranjit Garvande – GitHub**.
+The launcher builds a debug APK, starts or reuses one emulator, starts or reuses the API, forwards port 8000 and opens CaneIQ. Keep the terminal open. Use `./run-android.sh --skip-build` to reuse the last APK if the app code has not changed. Use `CANEIQ_AVD=My_AVD ./run-android.sh` to start a differently named x86_64 AVD when none is running.
 
-**Next Meeting:** 30/09/2026
+The launcher sets the Pixel_8a simulated location to Matoshri College, Eklahare, Nashik. For your farm, search the map or change **Extended controls → Location**. Saving a boundary changes the weather source.
+
+### 2B. Run on an Android phone
+
+Enable developer options and USB debugging, connect with a data cable and accept the phone’s debugging prompt. Use two terminals from the repository root. Skip the first if the backend is already running.
+
+**Terminal 1 · API**
+
+```bash
+cd backend
+venv/bin/python -m uvicorn main:app --host 127.0.0.1 --port 8000
+```
+
+**Terminal 2 · phone**
+
+```bash
+adb devices
+adb -d reverse tcp:8000 tcp:8000
+cd frontend
+flutter devices
+flutter run -d PHONE_SERIAL
+```
+
+Replace `PHONE_SERIAL` with the phone ID from `adb devices`. Flutter builds for the phone’s architecture. Keep USB connected and repeat port forwarding after reconnecting. See the [Android guide](frontend/README.md) for Android Studio and multi-device use.
+
+### 3. Check your first field
+
+1. Open [the API status page](http://127.0.0.1:8000/) on the computer. The response should include `Smart Sugarcane API Online`.
+2. Allow location access or use **Add New Field → Search**. Enter a village or a coordinate pair such as `19.990682, 73.910863`.
+3. Choose **Draw Boundary**, tap the corners, then **Save Field**. Name the field and save.
+4. Open the field or **Insights**. Check the observation date before interpreting the status. In **Image Help**, try a clear leaf photo in even light.
+
+## Troubleshooting
+
+| Symptom | What to check |
+| --- | --- |
+| Phone cannot reach the API | Confirm the API is running and check `adb -d reverse --list`. Use `-e` for an emulator. |
+| Wrong location or weather | Check the device’s simulated GPS and which field was saved most recently. |
+| Insights has no analysis | Save a field first. Verify Earth Engine access, the polygon and the backend logs. |
+| Build is slow or the emulator stops | Use one AVD. Close it before the first build on a low-memory laptop, or use a USB phone. |
+| Chat unavailable | Set `GEMINI_API_KEY` and restart the API. |
+| Stale dependencies | Run `flutter pub get` from `frontend/` and rebuild without `--skip-build`. |
+
+## Data and limitations
+
+Boundaries are stored on the device. Uninstalling the app or clearing its data may remove them. Weather, satellite queries, map tiles and chat use external services. Photos sent to the local diagnosis endpoint are processed by PyTorch. The training dataset and private credentials are excluded from Git. The local debug setup is intended for development. Validate field conditions before acting on model predictions.

@@ -160,10 +160,10 @@ class _DiseaseScannerScreenState extends State<DiseaseScannerScreen>
 
     try {
       final image = await _controller!.takePicture();
-      
+
       // Compress the camera image to significantly reduce upload time
       final compressedPath = await _compressFile(image.path);
-      
+
       if (mounted) {
         setState(() {
           _imagePath = compressedPath ?? image.path;
@@ -178,7 +178,10 @@ class _DiseaseScannerScreenState extends State<DiseaseScannerScreen>
   Future<String?> _compressFile(String path) async {
     try {
       final tempDir = await getTemporaryDirectory();
-      final targetPath = p.join(tempDir.path, "temp_${DateTime.now().millisecondsSinceEpoch}.jpg");
+      final targetPath = p.join(
+        tempDir.path,
+        "temp_${DateTime.now().millisecondsSinceEpoch}.jpg",
+      );
 
       var result = await FlutterImageCompress.compressAndGetFile(
         path,
@@ -197,7 +200,7 @@ class _DiseaseScannerScreenState extends State<DiseaseScannerScreen>
 
   Future<void> _pickImageFromGallery() async {
     try {
-      // Best Practice: Quality 85 and MaxWidth 1024 significantly reduce upload time 
+      // Best Practice: Quality 85 and MaxWidth 1024 significantly reduce upload time
       // without affecting AI accuracy, helping avoid Cloudflare 524 timeouts.
       final XFile? image = await _picker.pickImage(
         source: ImageSource.gallery,
@@ -244,7 +247,9 @@ class _DiseaseScannerScreenState extends State<DiseaseScannerScreen>
           } else {
             _result = "Unknown";
             _confidence = 0.0;
-            _message = diagnosis['message']?.toString() ?? "Unable to identify disease.";
+            _message =
+                diagnosis['message']?.toString() ??
+                "Unable to identify disease.";
           }
         });
         _showResultDialog();
@@ -260,9 +265,9 @@ class _DiseaseScannerScreenState extends State<DiseaseScannerScreen>
         _isAnalyzing = false;
         _statusTimer?.cancel();
       });
-      
+
       String errorMsg = e.toString().replaceFirst('Exception: ', '');
-      
+
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(errorMsg),
@@ -284,119 +289,136 @@ class _DiseaseScannerScreenState extends State<DiseaseScannerScreen>
 
   Future<void> _showResultDialog() async {
     final loc = AppLocalizations.of(context)!;
-    bool isSuccess = _status == 'Success' && _result != 'Unknown';
-    
-    // Get localized recommendation object
-    final rec = TreatmentRecommendation.getRecommendation(_result ?? "Unknown", loc);
-    bool isHealthy = rec.disease == loc.scanDiseaseHealthy;
+    final isSuccess =
+        _status == 'Success' && _result != 'Unknown' && _result != null;
 
-    await showModalBottomSheet(
+    // Get localized recommendation object
+    final rec = TreatmentRecommendation.getRecommendation(
+      _result ?? "Unknown",
+      loc,
+    );
+    final isHealthy = isSuccess && rec.disease == loc.scanDiseaseHealthy;
+
+    final showDetails = await showModalBottomSheet<bool>(
+      isScrollControlled: true,
+      useSafeArea: true,
       context: context,
       backgroundColor: Colors.transparent,
       builder:
           (context) => Container(
-            height: 300,
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.sizeOf(context).height * 0.85,
+            ),
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(24),
             ),
             padding: const EdgeInsets.all(24),
-            child: Column(
-              children: [
-                Container(
-                  width: 50,
-                  height: 5,
-                  decoration: BoxDecoration(
-                    color: Colors.grey[300],
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                ),
-                const SizedBox(height: 20),
-                Icon(
-                  isHealthy
-                      ? Icons.check_circle
-                      : (isSuccess
-                          ? Icons.warning_amber_rounded
-                          : Icons.info_outline),
-                  color:
-                      isHealthy
-                          ? AppTheme.forestGreen
-                          : (isSuccess ? Colors.orange : Colors.blue),
-                  size: 50,
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  isHealthy
-                      ? loc.cropIsHealthy
-                      : (isSuccess ? loc.diseaseDetected : loc.analysisInfo),
-                  style: AppTheme.textTheme.titleLarge,
-                ),
-                const SizedBox(height: 10),
-                if (isSuccess) ...[
-                  Text(
-                    rec.disease,
-                    style: AppTheme.textTheme.displayLarge?.copyWith(
-                      fontSize: 28,
-                      color: isHealthy ? AppTheme.forestGreen : Colors.red[800],
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 50,
+                    height: 5,
+                    decoration: BoxDecoration(
+                      color: Colors.grey[300],
+                      borderRadius: BorderRadius.circular(10),
                     ),
                   ),
-                  Text(
-                    "${loc.scanConfidence}${(_confidence != null ? (_confidence! * 100).toStringAsFixed(1) : "0.0")}%",
-                    style: TextStyle(color: Colors.grey[600]),
+                  const SizedBox(height: 20),
+                  Icon(
+                    isHealthy
+                        ? Icons.check_circle
+                        : (isSuccess
+                            ? Icons.warning_amber_rounded
+                            : Icons.info_outline),
+                    color:
+                        isHealthy
+                            ? AppTheme.forestGreen
+                            : (isSuccess ? Colors.orange : Colors.blue),
+                    size: 50,
                   ),
-                ] else ...[
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                    child: Text(
-                      _message ?? loc.unableToIdentify,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        color: Colors.black87,
+                  const SizedBox(height: 10),
+                  Text(
+                    isHealthy
+                        ? loc.cropIsHealthy
+                        : (isSuccess ? loc.diseaseDetected : loc.analysisInfo),
+                    style: AppTheme.textTheme.titleLarge,
+                  ),
+                  const SizedBox(height: 10),
+                  if (isSuccess) ...[
+                    Text(
+                      rec.disease,
+                      style: AppTheme.textTheme.displayLarge?.copyWith(
+                        fontSize: 28,
+                        color:
+                            isHealthy ? AppTheme.forestGreen : Colors.red[800],
+                      ),
+                    ),
+                    Text(
+                      "${loc.scanConfidence}${(_confidence != null ? (_confidence! * 100).toStringAsFixed(1) : "0.0")}%",
+                      style: TextStyle(color: Colors.grey[600]),
+                    ),
+                  ] else ...[
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                      child: Text(
+                        _message ?? loc.unableToIdentify,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          color: Colors.black87,
+                        ),
+                      ),
+                    ),
+                  ],
+                  if (!isSuccess)
+                    TextButton(
+                      onPressed: () => Navigator.pop(context),
+                      child: Text(loc.retryBtn),
+                    ),
+                  const SizedBox(height: 12),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor:
+                            isSuccess ? AppTheme.forestGreen : Colors.blueGrey,
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      onPressed: () => Navigator.pop(context, true),
+                      child: Text(
+                        isSuccess && !isHealthy
+                            ? loc.curativeMeasures
+                            : loc.preventiveMeasures,
                       ),
                     ),
                   ),
                 ],
-                const Spacer(),
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor:
-                          isSuccess ? AppTheme.forestGreen : Colors.blueGrey,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                    onPressed: () {
-                      Navigator.pop(context); // Close bottom sheet
-                      if (isSuccess) {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder:
-                                (context) => TreatmentDetailsScreen(
-                                  predictedDisease: _result ?? "Unknown",
-                                  confidence: _confidence ?? 0.0,
-                                  imagePath: _imagePath,
-                                ),
-                          ),
-                        );
-                      }
-                    },
-                    child: Text(
-                      isHealthy
-                          ? loc.preventiveMeasures
-                          : (isSuccess ? loc.curativeMeasures : loc.retryBtn),
-                    ),
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
     );
+
+    if (mounted && showDetails == true) {
+      await Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder:
+              (_) => TreatmentDetailsScreen(
+                predictedDisease: _result ?? 'Unknown',
+                confidence: _confidence ?? 0.0,
+                imagePath: _imagePath,
+                generalOnly: !isSuccess,
+              ),
+        ),
+      );
+    }
 
     if (mounted) {
       setState(() {
@@ -622,9 +644,9 @@ class _DiseaseScannerScreenState extends State<DiseaseScannerScreen>
             right: 0,
             child: Center(
               child: Text(
-                _isAnalyzing 
-                  ? _analysisStatus 
-                  : (loc?.tapToAnalyze ?? "Tap to Analyze Leaf"),
+                _isAnalyzing
+                    ? _analysisStatus
+                    : (loc?.tapToAnalyze ?? "Tap to Analyze Leaf"),
                 style: const TextStyle(
                   color: Colors.white70,
                   shadows: [Shadow(blurRadius: 4, color: Colors.black)],

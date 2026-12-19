@@ -15,8 +15,9 @@ import 'package:flutter_map/flutter_map.dart'
         InteractionOptions,
         InteractiveFlag;
 import 'package:latlong2/latlong.dart' show LatLng;
-import 'package:geolocator/geolocator.dart';
-import 'package:permission_handler/permission_handler.dart';
+
+import '../services/farm_location.dart';
+import 'place_search.dart';
 import 'package:sugar_ai/theme/app_theme.dart';
 import 'package:sugar_ai/models/field_boundary.dart';
 import 'package:sugar_ai/services/local_field_storage_service.dart';
@@ -30,7 +31,7 @@ class GisMapScreen extends StatefulWidget {
 
 class _GisMapScreenState extends State<GisMapScreen> {
   final MapController _mapController = MapController();
-  bool _mapReady = false;
+  int _locationRequest = 0;
   LatLng? _userLocation;
   bool _useSatellite = true;
 
@@ -60,67 +61,49 @@ class _GisMapScreenState extends State<GisMapScreen> {
 
   Future<void> _initScreen() async {
     await _loadSavedFields();
-    await _handleLocationPermission();
+    if (mounted && _savedFields.isEmpty) await _fetchUserLocation();
   }
 
   Future<void> _loadSavedFields() async {
     final fields = await _storageService.getAllFields();
+    if (!mounted) return;
     setState(() {
       _savedFields = fields;
       _isLoading = false;
     });
   }
 
-  Future<void> _handleLocationPermission() async {
-    final status = await Permission.location.request();
-
-    if (status.isGranted) {
-      _fetchUserLocation();
-    } else if (status.isDenied || status.isPermanentlyDenied) {
-      if (mounted) {
+  Future<void> _fetchUserLocation() async {
+    final request = ++_locationRequest;
+    try {
+      final here = await weatherLocation([]);
+      if (!mounted || request != _locationRequest) return;
+      setState(() => _userLocation = here);
+      _mapController.move(here, 17);
+    } catch (_) {
+      if (mounted && request == _locationRequest) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text(
-              "Location permission denied. Map running at default location.",
+              'GPS unavailable. Search for a village or enter coordinates.',
             ),
-            backgroundColor: Colors.orange,
-            duration: Duration(seconds: 4),
           ),
         );
       }
     }
   }
 
-  Future<void> _fetchUserLocation() async {
-    try {
-      Position position = await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(
-          accuracy: LocationAccuracy.high,
-        ),
-      );
-
-      final here = LatLng(position.latitude, position.longitude);
-      if (!mounted) return;
-      setState(() {
-        _userLocation = here;
-      });
-      if (_mapReady) {
-        _mapController.move(here, 16.0);
-      }
-    } catch (e) {
-      debugPrint("Error fetching location: $e");
-    }
-  }
-
-  void _onMapReady() {
-    _mapReady = true;
-    final here = _userLocation;
-    if (here != null) {
-      _mapController.move(here, 16.0);
-    }
+  Future<void> _search() async {
+    _locationRequest++;
+    final point = await showDialog<LatLng>(
+      context: context,
+      builder: (_) => const PlaceSearch(),
+    );
+    if (point != null && mounted) _mapController.move(point, 16);
   }
 
   void _toggleDrawingMode() {
+    _locationRequest++;
     setState(() {
       _isDrawingMode = !_isDrawingMode;
       if (_isDrawingMode) {
@@ -233,19 +216,11 @@ class _GisMapScreenState extends State<GisMapScreen> {
     try {
       await _storageService.saveField(newField);
 
-      setState(() {
-        _savedFields.add(newField);
-        _currentDrawingPoints.clear();
-        _isDrawingMode = false;
-      });
-
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text("Field '$fieldName' saved successfully!"),
-            backgroundColor: AppTheme.forestGreen,
-          ),
-        );
+        Navigator.pop(context, newField);
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text("Saved $fieldName")));
       }
     } catch (e) {
       if (mounted) {
@@ -257,12 +232,6 @@ class _GisMapScreenState extends State<GisMapScreen> {
         );
       }
     }
-  }
-
-  double _calculateMockArea() {
-    // Very rough mock area calculation based on points count for prototype
-    // In a real app, use spherical geometry to calculate area in square meters or hectares
-    return _currentDrawingPoints.length * 0.5; // Dummy logic
   }
 
   List<Polygon> _buildPolygons() {
@@ -367,10 +336,15 @@ class _GisMapScreenState extends State<GisMapScreen> {
           FlutterMap(
             mapController: _mapController,
             options: MapOptions(
-              initialCenter: _initialCenter,
+              initialCenter:
+                  _savedFields.isEmpty
+                      ? (_userLocation ?? _initialCenter)
+                      : _savedFields.first.center,
               initialZoom: 15.0,
               maxZoom: 20,
-              onMapReady: _onMapReady,
+              onPositionChanged: (_, gesture) {
+                if (gesture) _locationRequest++;
+              },
               onTap: (tapPosition, point) => _handleMapTap(point),
               interactionOptions: const InteractionOptions(
                 flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
@@ -391,6 +365,7 @@ class _GisMapScreenState extends State<GisMapScreen> {
                   _useSatellite
                       ? 'Imagery © Esri, Maxar, Earthstar Geographics'
                       : '© OpenStreetMap contributors',
+                  style: const TextStyle(fontSize: 9),
                 ),
               ),
             ],
@@ -406,40 +381,37 @@ class _GisMapScreenState extends State<GisMapScreen> {
                 padding: const EdgeInsets.only(top: 10.0),
                 child: Container(
                   padding: const EdgeInsets.all(16),
-                  decoration: AppTheme.glassDecoration(),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.95),
+                    borderRadius: BorderRadius.circular(18),
+                  ),
                   child: Row(
                     children: [
-                      const Icon(
-                        Icons.location_on,
-                        color: AppTheme.forestGreen,
+                      IconButton(
+                        icon: const Icon(Icons.arrow_back),
+                        onPressed: () => Navigator.pop(context),
                       ),
-                      const SizedBox(width: 10),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            "Field Mapping",
-                            style: AppTheme.textTheme.titleLarge,
-                          ),
-                          if (_isDrawingMode) ...[
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
                             Text(
-                              "Tap to add points. Draw Boundary.",
-                              style: AppTheme.textTheme.bodySmall,
+                              'Field Mapping',
+                              style: AppTheme.textTheme.titleLarge,
                             ),
                             Text(
-                              "Area: ~${_calculateMockArea().toStringAsFixed(1)} ha",
-                              style: AppTheme.textTheme.bodyMedium?.copyWith(
-                                color: AppTheme.forestGreen,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ] else ...[
-                            Text(
-                              "Viewing ${_savedFields.length} saved fields",
+                              _isDrawingMode
+                                  ? 'Tap at least 3 corners • ${_currentDrawingPoints.length} marked'
+                                  : 'Search village or coordinates',
                               style: AppTheme.textTheme.bodySmall,
                             ),
                           ],
-                        ],
+                        ),
+                      ),
+                      IconButton.filled(
+                        tooltip: 'Find your farm',
+                        onPressed: _search,
+                        icon: const Icon(Icons.search),
                       ),
                     ],
                   ),
@@ -450,7 +422,7 @@ class _GisMapScreenState extends State<GisMapScreen> {
 
           // Location Button
           Positioned(
-            bottom: _isDrawingMode ? 190 : 190,
+            bottom: 190,
             right: 20,
             child: FloatingActionButton(
               heroTag: "locate",

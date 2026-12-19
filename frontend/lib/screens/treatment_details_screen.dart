@@ -8,26 +8,28 @@ class TreatmentDetailsScreen extends StatelessWidget {
   final String predictedDisease;
   final double confidence;
   final String? imagePath;
+  final bool generalOnly;
 
   const TreatmentDetailsScreen({
     super.key,
     required this.predictedDisease,
     required this.confidence,
     this.imagePath,
+    this.generalOnly = false,
   });
 
   @override
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context)!;
     // Generate the mapped agricultural treatments
-    final rec = TreatmentRecommendation.getRecommendation(predictedDisease, loc);
+    final rec = TreatmentRecommendation.getRecommendation(
+      predictedDisease,
+      loc,
+    );
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          loc.scanTitle,
-          style: const TextStyle(color: Colors.white),
-        ),
+        title: Text(loc.scanTitle, style: const TextStyle(color: Colors.white)),
         backgroundColor: AppTheme.forestGreen,
         foregroundColor: Colors.white,
       ),
@@ -48,62 +50,68 @@ class TreatmentDetailsScreen extends StatelessWidget {
               ),
               const SizedBox(height: 20),
             ],
-            // Classification Summary Card
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: rec.severityColor.withOpacity(0.1),
-                borderRadius: BorderRadius.circular(15),
-                border: Border.all(color: rec.severityColor, width: 2),
-              ),
-              child: Column(
-                children: [
-                  Icon(
-                    rec.disease == "Healthy"
-                        ? Icons.check_circle
-                        : Icons.warning_rounded,
-                    color: rec.severityColor,
-                    size: 48,
-                  ),
-                  const SizedBox(height: 10),
-                  Text(
-                    rec.disease,
-                    style: TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
+            if (generalOnly)
+              Text(loc.unableToIdentify, style: AppTheme.textTheme.titleMedium)
+            else
+              // Classification Summary Card
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  color: rec.severityColor.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(15),
+                  border: Border.all(color: rec.severityColor, width: 2),
+                ),
+                child: Column(
+                  children: [
+                    Icon(
+                      rec.disease == loc.scanDiseaseHealthy
+                          ? Icons.check_circle
+                          : Icons.warning_rounded,
                       color: rec.severityColor,
+                      size: 48,
                     ),
-                  ),
-                  const SizedBox(height: 5),
-                  Text(
-                    "${loc.scanConfidence}${(confidence * 100).toStringAsFixed(1)}%",
-                    style: const TextStyle(
-                      fontSize: 16,
-                      color: Colors.black54,
-                      fontWeight: FontWeight.w500,
+                    const SizedBox(height: 10),
+                    Text(
+                      rec.disease,
+                      style: TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold,
+                        color: rec.severityColor,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 15),
-                  Text(
-                    rec.description,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      color: Colors.black87,
-                      height: 1.4,
+                    const SizedBox(height: 5),
+                    Text(
+                      "${loc.scanConfidence}${(confidence * 100).toStringAsFixed(1)}%",
+                      style: const TextStyle(
+                        fontSize: 16,
+                        color: Colors.black54,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 15),
+                    Text(
+                      rec.description,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        color: Colors.black87,
+                        height: 1.4,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
             const SizedBox(height: 30),
 
             // Treatment Protocol List
-            if (rec.disease != loc.scanDiseaseHealthy)
+            if (!generalOnly && rec.disease != loc.scanDiseaseHealthy)
               Text(loc.curativeMeasures, style: AppTheme.textTheme.titleLarge),
-            if (rec.disease == loc.scanDiseaseHealthy)
-              Text(loc.preventiveMeasures, style: AppTheme.textTheme.titleLarge),
+            if (generalOnly || rec.disease == loc.scanDiseaseHealthy)
+              Text(
+                loc.preventiveMeasures,
+                style: AppTheme.textTheme.titleLarge,
+              ),
             const SizedBox(height: 15),
             ...rec.treatments.map((step) => _buildTreatmentStep(step)),
           ],

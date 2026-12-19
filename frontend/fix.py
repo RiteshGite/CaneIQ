@@ -58,6 +58,6 @@ extra_mr = """  "diseaseWilt": "मर रोग (Wilt)",
   "mgmtRust": "मँकोझेब 75% WG @ 30 ग्रॅम प्रति 10 लिटर पाण्यात फवारणी|टेबुकोनाझोल 38.39% SC @ 10 मिली प्रति 10 लिटर पाण्यात फवारणी|अझोक्सीस्ट्रोबिन 18.2% + डायफेनोकोनाझोल 11.4% SC @ 10 मिली प्रति 10 लिटर पाण्यात फवारणी",
   "mgmtPokkahBoeng": "मँकोझेब 75% WG @ 30 ग्रॅम प्रति 10 लिटर पाण्यात फवारणी|कार्बेंडाझिम 50% WP @ 10 ग्रॅम प्रति 10 लिटर पाण्यात फवारणी\""""
 
-fix_file('c:\\Data-Ayush\\FINAL_YEAR-project\\app-protoype\\lib\\l10n\\app_en.arb', extra_en)
-fix_file('c:\\Data-Ayush\\FINAL_YEAR-project\\app-protoype\\lib\\l10n\\app_hi.arb', extra_hi)
-fix_file('c:\\Data-Ayush\\FINAL_YEAR-project\\app-protoype\\lib\\l10n\\app_mr.arb', extra_mr)
+fix_file('lib/l10n/app_en.arb', extra_en)
+fix_file('lib/l10n/app_hi.arb', extra_hi)
+fix_file('lib/l10n/app_mr.arb', extra_mr)

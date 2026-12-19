@@ -1,3 +1,5 @@
+import 'package:latlong2/latlong.dart' show LatLng;
+import '../services/farm_location.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sugar_ai/theme/app_theme.dart';
@@ -127,14 +129,48 @@ class _HomeDashboardState extends State<_HomeDashboard> {
     _loadFields();
   }
 
+  bool _weatherLoading = true;
+  int _request = 0;
+  String _weatherSource = '';
+
   Future<void> _loadFields() async {
+    if (!mounted) return;
+    final request = ++_request;
     final fields = await _storageService.getAllFields();
+    if (!mounted || request != _request) return;
     setState(() {
       _savedFields = fields;
+      _currentWeather = _healthData = _soilData = null;
+      _weatherLoading = true;
+      _isFetchingAlerts = fields.isNotEmpty;
     });
-
-    if (_savedFields.isNotEmpty) {
-      _fetchFieldAlerts(_savedFields.first);
+    final location = await weatherLocation(
+      fields,
+    ).then<LatLng?>((p) => p, onError: (_) => null);
+    if (location == null) {
+      if (mounted && request == _request)
+        setState(() => _weatherLoading = false);
+      return;
+    }
+    if (!mounted || request != _request) return;
+    _weatherSource =
+        fields.isEmpty
+            ? 'Device GPS · ${location.latitude.toStringAsFixed(3)}, ${location.longitude.toStringAsFixed(3)}'
+            : fields.first.name;
+    final weather = _apiService.getCurrentWeather(
+      location.latitude,
+      location.longitude,
+    );
+    if (fields.isNotEmpty) _fetchFieldAlerts(fields.first, request);
+    try {
+      final data = await weather;
+      if (mounted && request == _request)
+        setState(() => _currentWeather = data);
+    } catch (_) {
+      // The card offers retry when the service is unavailable.
+    } finally {
+      if (mounted && request == _request)
+        setState(() => _weatherLoading = false);
     }
   }
 
@@ -148,57 +184,22 @@ class _HomeDashboardState extends State<_HomeDashboard> {
     }
   }
 
-  Future<void> _fetchFieldAlerts(FieldBoundary field) async {
+  Future<void> _fetchFieldAlerts(FieldBoundary field, int request) async {
+    final center = field.center;
+    final data = await Future.wait([
+      _apiService
+          .analyzeHealth(field.points)
+          .catchError((_) => <String, dynamic>{}),
+      _apiService
+          .getSoilMoisture(center.latitude, center.longitude)
+          .catchError((_) => <String, dynamic>{}),
+    ]);
+    if (!mounted || request != _request) return;
     setState(() {
-      _isFetchingAlerts = true;
-      _currentWeather = null;
-      _healthData = null;
-      _soilData = null;
+      _healthData = data.first['mean_ndvi'] == null ? null : data.first;
+      _soilData = data.last.isEmpty ? null : data.last;
+      _isFetchingAlerts = false;
     });
-
-    double sumLat = 0;
-    double sumLon = 0;
-    for (var point in field.points) {
-      sumLat += point.latitude;
-      sumLon += point.longitude;
-    }
-    final centerLat = sumLat / field.points.length;
-    final centerLon = sumLon / field.points.length;
-
-    try {
-      // Parallel API fetches
-      final responses = await Future.wait([
-        _apiService
-            .getCurrentWeather(centerLat, centerLon)
-            .catchError((_) => <String, dynamic>{}),
-        _apiService
-            .analyzeHealth(field.points)
-            .catchError((_) => <String, dynamic>{}),
-        _apiService
-            .getSoilMoisture(centerLat, centerLon)
-            .catchError((_) => <String, dynamic>{}),
-      ]);
-
-      final weatherData = responses[0];
-      final healthData = responses[1];
-      final soilData = responses[2];
-
-      if (mounted) {
-        setState(() {
-          _currentWeather = weatherData;
-          _healthData = healthData;
-          _soilData = soilData;
-        });
-      }
-    } catch (e) {
-      print("Error fetching home screen alerts: $e");
-    } finally {
-      if (mounted) {
-        setState(() {
-          _isFetchingAlerts = false;
-        });
-      }
-    }
   }
 
   @override
@@ -478,133 +479,43 @@ class _HomeDashboardState extends State<_HomeDashboard> {
                               builder: (context) {
                                 final List<Widget> fieldWidgets = [];
 
-                                // 1. Add Latest Real Field (if exists)
-                                if (_savedFields.isNotEmpty) {
-                                  final latestField = _savedFields.first;
-
-                                  String healthText =
-                                      AppLocalizations.of(context)?.pending ??
-                                      "Pending...";
-                                  Color healthColor = Colors.blueGrey;
-                                  String scanText =
-                                      AppLocalizations.of(context)?.justNow ??
-                                      "Just Now";
-
-                                  if (_healthData != null) {
-                                    final ndvi =
-                                        double.tryParse(
-                                          _healthData!['mean_ndvi']
-                                                  ?.toString() ??
-                                              "0.0",
-                                        ) ??
-                                        0.0;
-                                    final int healthPercent = (ndvi * 100)
-                                        .round()
-                                        .clamp(0, 100);
-                                    final String localizedGood =
-                                        AppLocalizations.of(context)?.good ??
-                                        'Good';
-                                    final String localizedNumber =
-                                        NumberLocalizer.localize(
-                                          healthPercent.toString(),
-                                          Localizations.localeOf(context),
-                                        );
-
-                                    healthText =
-                                        "$localizedGood ($localizedNumber%)";
-                                    healthColor =
-                                        healthPercent >= 60
-                                            ? AppTheme.forestGreen
-                                            : Colors.orange;
-
-                                    if (_healthData!['observation_date'] !=
-                                        null) {
-                                      final obsDate = DateTime.tryParse(
-                                        _healthData!['observation_date']
-                                            .toString(),
-                                      );
-                                      if (obsDate != null) {
-                                        final diff =
-                                            DateTime.now()
-                                                .difference(obsDate)
-                                                .inDays;
-                                        if (diff == 0) {
-                                          scanText =
-                                              AppLocalizations.of(
-                                                context,
-                                              )?.today ??
-                                              "Today";
-                                        } else {
-                                          final lang =
-                                              Localizations.localeOf(
-                                                context,
-                                              ).languageCode;
-                                          final locDiff =
-                                              NumberLocalizer.localize(
-                                                diff.toString(),
-                                                Localizations.localeOf(context),
-                                              );
-                                          if (lang == 'mr') {
-                                            scanText = "$locDiff दिवसांपूर्वी";
-                                          } else if (lang == 'hi') {
-                                            scanText = "$locDiff दिन पहले";
-                                          } else {
-                                            scanText = "$diff days ago";
-                                          }
-                                        }
-                                      }
-                                    }
-                                  }
-
+                                if (_savedFields.isEmpty) {
+                                  return const Text(
+                                    'Add a field to see satellite insights and alerts.',
+                                  );
+                                }
+                                for (final field in _savedFields) {
+                                  final data =
+                                      field == _savedFields.first
+                                          ? _healthData
+                                          : null;
                                   fieldWidgets.add(
-                                    InkWell(
-                                      onTap: () {
-                                        Navigator.push(
-                                          context,
-                                          MaterialPageRoute(
-                                            builder:
-                                                (context) =>
-                                                    HealthDashboardScreen(
-                                                      field: latestField,
-                                                    ),
-                                          ),
-                                        );
-                                      },
-                                      child: _buildFieldItem(
-                                        context,
-                                        latestField.name,
-                                        healthText,
-                                        healthColor,
-                                        scanText,
+                                    ListTile(
+                                      contentPadding: EdgeInsets.zero,
+                                      leading: const Icon(
+                                        Icons.map_outlined,
+                                        color: AppTheme.forestGreen,
                                       ),
+                                      title: Text(field.name),
+                                      subtitle: Text(
+                                        data == null
+                                            ? 'View insights'
+                                            : "${data['status']} · ${data['observation_date'] ?? ''}",
+                                      ),
+                                      trailing: const Icon(Icons.chevron_right),
+                                      onTap:
+                                          () => Navigator.push(
+                                            context,
+                                            MaterialPageRoute(
+                                              builder:
+                                                  (_) => HealthDashboardScreen(
+                                                    field: field,
+                                                  ),
+                                            ),
+                                          ),
                                     ),
                                   );
                                 }
-
-                                // 2. Add exactly 1 Dummy Field Only
-                                fieldWidgets.add(
-                                  InkWell(
-                                    onTap: () {
-                                      Navigator.push(
-                                        context,
-                                        MaterialPageRoute(
-                                          builder:
-                                              (context) =>
-                                                  const HealthDashboardScreen(),
-                                        ),
-                                      );
-                                    },
-                                    child: _buildFieldItem(
-                                      context,
-                                      AppLocalizations.of(context)?.demoField ??
-                                          "Demo Field: Ritesh's Farm",
-                                      "${AppLocalizations.of(context)?.good ?? 'Good'} (${NumberLocalizer.localize('85', Localizations.localeOf(context))}%)",
-                                      AppTheme.forestGreen,
-                                      AppLocalizations.of(context)?.today ??
-                                          "Today",
-                                    ),
-                                  ),
-                                );
 
                                 return ListView.separated(
                                   shrinkWrap: true,
@@ -645,6 +556,15 @@ class _HomeDashboardState extends State<_HomeDashboard> {
                               color: AppTheme.forestGreen,
                             ),
                           ),
+                        )
+                      else if (_savedFields.isEmpty ||
+                          _healthData == null ||
+                          _currentWeather == null ||
+                          _soilData == null)
+                        Text(
+                          _savedFields.isEmpty
+                              ? 'No saved fields yet.'
+                              : 'Waiting for field data. Open Insights to retry.',
                         )
                       else if (criticalDiseaseAlert == null &&
                           criticalIrrigationAlert == null)
@@ -771,69 +691,6 @@ class _HomeDashboardState extends State<_HomeDashboard> {
     );
   }
 
-  Widget _buildFieldItem(
-    BuildContext context,
-    String title,
-    String health,
-    Color healthColor,
-    String lastScan,
-  ) {
-    return Row(
-      children: [
-        Container(
-          width: 70, // Slightly larger to match reference
-          height: 70,
-          decoration: BoxDecoration(
-            color: Colors.grey[200],
-            borderRadius: BorderRadius.circular(15), // Softer corners
-          ),
-          child: const Icon(Icons.map, color: Colors.grey, size: 32),
-        ),
-        const SizedBox(width: 15),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 14, // Better legibility
-                ),
-              ),
-              const SizedBox(height: 8),
-              Row(
-                children: [
-                  Text(
-                    AppLocalizations.of(context)?.healthLabel ?? "Health: ",
-                    style: TextStyle(fontSize: 13, color: Colors.grey[600]),
-                  ),
-                  Text(
-                    health,
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: healthColor,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            Text(
-              "${AppLocalizations.of(context)?.lastScanLabel ?? 'Last Scan: '}$lastScan",
-              style: TextStyle(fontSize: 11, color: Colors.grey[400]),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-
   Widget _buildAlertCard(
     BuildContext context, {
     required IconData icon,
@@ -942,97 +799,13 @@ class _HomeDashboardState extends State<_HomeDashboard> {
             ],
           ),
           const SizedBox(height: 15),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Column(
-                  children: [
-                    _buildOverviewItem(
-                      Icons.pie_chart_outline,
-                      NumberLocalizer.localize(
-                        '2',
-                        Localizations.localeOf(context),
-                      ),
-                      " ${AppLocalizations.of(context)?.total ?? 'Total'}",
-                      Colors.black87,
-                    ),
-                    const SizedBox(height: 10),
-                    _buildOverviewItem(
-                      Icons.analytics_outlined,
-                      AppLocalizations.of(context)?.highRisk ?? "High Risk",
-                      " ...",
-                      Colors.black87,
-                      showValueFirst: false,
-                    ),
-                  ],
-                ),
-              ),
-              Expanded(
-                child: Column(
-                  children: [
-                    _buildOverviewItem(
-                      Icons.eco,
-                      NumberLocalizer.localize(
-                        '1',
-                        Localizations.localeOf(context),
-                      ),
-                      " ${AppLocalizations.of(context)?.healthy ?? 'Healthy'}",
-                      AppTheme.forestGreen,
-                    ),
-                    const SizedBox(height: 10),
-                    _buildOverviewItem(
-                      Icons.warning_amber_rounded,
-                      NumberLocalizer.localize(
-                        '1',
-                        Localizations.localeOf(context),
-                      ),
-                      " ${AppLocalizations.of(context)?.highRisk ?? 'High Risk'}",
-                      Colors.red,
-                    ),
-                  ],
-                ),
-              ),
-            ],
+          Text(
+            '${AppLocalizations.of(context)!.myFields} · ${_savedFields.length}',
+            style: AppTheme.textTheme.titleMedium,
           ),
+          if (_savedFields.isNotEmpty) Text(_savedFields.first.name),
         ],
       ),
-    );
-  }
-
-  Widget _buildOverviewItem(
-    IconData icon,
-    String value,
-    String label,
-    Color color, {
-    bool showValueFirst = true,
-  }) {
-    return Row(
-      children: [
-        Icon(icon, color: color, size: 20),
-        const SizedBox(width: 8),
-        if (showValueFirst) ...[
-          Text(
-            value,
-            style: TextStyle(
-              fontWeight: FontWeight.bold,
-              color: color,
-              fontSize: 13,
-            ),
-          ),
-          Text(label, style: TextStyle(color: color, fontSize: 13)),
-        ] else ...[
-          Text(value, style: TextStyle(color: color, fontSize: 13)),
-          Text(
-            label,
-            style: TextStyle(
-              fontWeight: FontWeight.bold,
-              color: color,
-              fontSize: 13,
-            ),
-          ),
-        ],
-      ],
     );
   }
 
@@ -1074,16 +847,34 @@ class _HomeDashboardState extends State<_HomeDashboard> {
         ],
       ),
       child:
-          _isFetchingAlerts
+          _weatherLoading
               ? const Center(
                 child: Padding(
                   padding: EdgeInsets.all(20.0),
                   child: CircularProgressIndicator(),
                 ),
               )
+              : _currentWeather == null
+              ? Column(
+                children: [
+                  Text(
+                    _savedFields.isEmpty
+                        ? 'Weather unavailable. Check GPS and internet or add a field.'
+                        : 'Weather unavailable. Check your connection.',
+                  ),
+                  TextButton(
+                    onPressed: _loadFields,
+                    child: Text(AppLocalizations.of(context)!.retryBtn),
+                  ),
+                ],
+              )
               : Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  Text(
+                    _weatherSource,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
                   Row(
                     children: [
                       const Icon(
@@ -1135,7 +926,7 @@ class _HomeDashboardState extends State<_HomeDashboard> {
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       Text(
-                        "${AppLocalizations.of(context)?.wind ?? 'Wind'} ${NumberLocalizer.localize('18', Localizations.localeOf(context))} km/h SE", // Placeholder for wind, API only has temp/humidity/cloud/rain
+                        "${AppLocalizations.of(context)?.wind ?? 'Wind'} ${_currentWeather?['wind_speed'] ?? '--'}",
                         style: TextStyle(color: Colors.grey[600], fontSize: 12),
                       ),
                       const SizedBox(width: 5),
@@ -1339,19 +1130,19 @@ class _HomeDashboardState extends State<_HomeDashboard> {
                     children: [
                       _buildPestInfoRow(
                         Icons.access_time_filled,
-                        loc.whenOccurs ?? "When Occurs:",
+                        loc.whenOccurs,
                         pest.getLocalizedOccur(loc),
                       ),
                       const SizedBox(height: 20),
                       _buildPestInfoRow(
                         Icons.medical_services_rounded,
-                        loc.treatment ?? "Treatment:",
+                        loc.treatment,
                         pest.getLocalizedTreatment(loc),
                       ),
                       const SizedBox(height: 20),
                       _buildPestInfoRow(
                         Icons.shield_rounded,
-                        loc.precaution ?? "How to avoid:",
+                        loc.precaution,
                         pest.getLocalizedAvoid(loc),
                       ),
                       const SizedBox(height: 40),

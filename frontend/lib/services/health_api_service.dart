@@ -15,13 +15,13 @@ class _CacheItem {
 
 class HealthApiService {
   // Hosted backend API URL
-  static const String baseUrl =
-       'http://10.162.187.141:8000/api/v1'; // mobile
-      // 'http://10.0.2.2:8000/api/v1'; // cloudfare-production // emulator 
+  static const String baseUrl = 'http://localhost:8000/api/v1'; // mobile
+  // 'http://10.0.2.2:8000/api/v1'; // cloudfare-production // emulator
   // 'https://farmiq-backend-3nqc.onrender.com/api/v1'; // Production
   // 'http://10.0.2.2:8000/api/v1'; // Local Dev (Emulator)
 
   static final Map<String, _CacheItem> _apiCache = {};
+
   /// Clear the cache (can be called when user explicitly refreshes data)
   void clearCache() {
     _apiCache.clear();
@@ -38,9 +38,9 @@ class HealthApiService {
     }
 
     try {
-      final response = await http.get(
-        Uri.parse('$baseUrl/current-weather?lat=$lat&lon=$lon'),
-      );
+      final response = await http
+          .get(Uri.parse('$baseUrl/current-weather?lat=$lat&lon=$lon'))
+          .timeout(const Duration(seconds: 15));
 
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
@@ -70,11 +70,13 @@ class HealthApiService {
     }
 
     try {
-      final response = await http.get(
-        Uri.parse(
-          'https://api.open-meteo.com/v1/forecast?latitude=$lat&longitude=$lon&daily=temperature_2m_max,temperature_2m_min,relative_humidity_2m_mean&timezone=auto',
-        ),
-      );
+      final response = await http
+          .get(
+            Uri.parse(
+              'https://api.open-meteo.com/v1/forecast?latitude=$lat&longitude=$lon&daily=temperature_2m_max,temperature_2m_min,relative_humidity_2m_mean&timezone=auto',
+            ),
+          )
+          .timeout(const Duration(seconds: 15));
 
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
@@ -116,11 +118,13 @@ class HealthApiService {
         "coordinates": [coordsList],
       });
 
-      final response = await http.post(
-        Uri.parse('$baseUrl/analyze-health'),
-        headers: {'Content-Type': 'application/json'},
-        body: body,
-      );
+      final response = await http
+          .post(
+            Uri.parse('$baseUrl/analyze-health'),
+            headers: {'Content-Type': 'application/json'},
+            body: body,
+          )
+          .timeout(const Duration(seconds: 45));
 
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
@@ -147,9 +151,9 @@ class HealthApiService {
     }
 
     try {
-      final response = await http.get(
-        Uri.parse('$baseUrl/soil-moisture?lat=$lat&lon=$lon'),
-      );
+      final response = await http
+          .get(Uri.parse('$baseUrl/soil-moisture?lat=$lat&lon=$lon'))
+          .timeout(const Duration(seconds: 20));
 
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);

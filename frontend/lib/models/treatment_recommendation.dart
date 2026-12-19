@@ -15,7 +15,10 @@ class TreatmentRecommendation {
   });
 
   /// Factory method returning localized agronomic treatments based on classification strings.
-  static TreatmentRecommendation getRecommendation(String predictedClass, AppLocalizations loc) {
+  static TreatmentRecommendation getRecommendation(
+    String predictedClass,
+    AppLocalizations loc,
+  ) {
     String normalized = predictedClass.toLowerCase().trim();
 
     if (normalized.contains('deficiencies')) {
@@ -53,7 +56,7 @@ class TreatmentRecommendation {
         severityColor: const Color(0xFFFF5252), // Red
         treatments: loc.scanTreatPest.split('|'),
       );
-    } else {
+    } else if (normalized == 'healthy') {
       return TreatmentRecommendation(
         disease: loc.scanDiseaseHealthy,
         description: loc.scanDescHealthy,
@@ -61,5 +64,11 @@ class TreatmentRecommendation {
         treatments: loc.scanTreatHealthy.split('|'),
       );
     }
+    return TreatmentRecommendation(
+      disease: loc.analysisInfo,
+      description: loc.unableToIdentify,
+      severityColor: Colors.blueGrey,
+      treatments: loc.scanTreatHealthy.split('|'),
+    );
   }
 }

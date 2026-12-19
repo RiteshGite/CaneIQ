@@ -1,3 +1,4 @@
+import '../services/farm_location.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:sugar_ai/theme/app_theme.dart';
@@ -28,27 +29,14 @@ class _WeatherForecastScreenState extends State<WeatherForecastScreen> {
   Future<void> _fetchForecast() async {
     if (!mounted) return;
     setState(() => _isLoading = true);
-    
+
     try {
       final fields = await _storageService.getAllFields();
-      double lat = 19.9975; // Default: Nashik, Maharashtra
-      double lon = 73.7898;
-
-      if (fields.isNotEmpty) {
-        final field = fields.first;
-        if (field.points.isNotEmpty) {
-          double sumLat = 0, sumLon = 0;
-          for (var p in field.points) {
-            sumLat += p.latitude;
-            sumLon += p.longitude;
-          }
-          lat = sumLat / field.points.length;
-          lon = sumLon / field.points.length;
-        }
-      }
-
-      final forecast = await _apiService.getWeatherForecast(lat, lon);
-      
+      final point = await weatherLocation(fields);
+      final forecast = await _apiService.getWeatherForecast(
+        point.latitude,
+        point.longitude,
+      );
       final daily = forecast['daily'];
       final times = daily['time'] as List;
       final maxTemps = daily['temperature_2m_max'] as List;
@@ -64,7 +52,7 @@ class _WeatherForecastScreenState extends State<WeatherForecastScreen> {
 
         String conditionTxt = "Moderate weather";
         String diseaseKey = "Pokkah Boeng";
-        
+
         if (maxT > 32 && hum < 40) {
           diseaseKey = "Whip Smut";
           conditionTxt = "High day temp";
@@ -81,12 +69,14 @@ class _WeatherForecastScreenState extends State<WeatherForecastScreen> {
 
         compiledData.add({
           "disease": diseaseKey,
-          "date": DateTime.tryParse(times[i].toString()) ?? DateTime.now().add(Duration(days: i)),
+          "date":
+              DateTime.tryParse(times[i].toString()) ??
+              DateTime.now().add(Duration(days: i)),
           "weather_triggers": {
             "temperature": "${minT.round()}-${maxT.round()}°C",
             "humidity": "${hum.round()}%",
             "condition": conditionTxt,
-          }
+          },
         });
       }
 
@@ -96,26 +86,13 @@ class _WeatherForecastScreenState extends State<WeatherForecastScreen> {
           _isLoading = false;
         });
       }
-
     } catch (e) {
       print("Error fetching actual forecast: $e");
-      // Fallback
-      List<Map<String, dynamic>> compiledData = [];
-      for (int i = 0; i < 4; i++) {
-        compiledData.add({
-          "disease": "Pokkah Boeng",
-          "date": DateTime.now().add(Duration(days: i)),
-          "weather_triggers": {
-            "temperature": "Offline",
-            "humidity": "Offline",
-            "condition": "Unable to fetch real weather",
-          }
-        });
-      }
+      final compiledData = <Map<String, dynamic>>[];
       if (mounted) {
         setState(() {
-           _displayData = compiledData;
-           _isLoading = false;
+          _displayData = compiledData;
+          _isLoading = false;
         });
       }
     }
@@ -126,20 +103,40 @@ class _WeatherForecastScreenState extends State<WeatherForecastScreen> {
     return Scaffold(
       backgroundColor: AppTheme.backgroundLight,
       appBar: AppBar(
-        title: Text(AppLocalizations.of(context)?.forecastTitle ?? '4-Day Forecast & Alerts'),
+        title: Text(
+          AppLocalizations.of(context)?.forecastTitle ??
+              '4-Day Forecast & Alerts',
+        ),
       ),
       body: SafeArea(
-        child: _isLoading 
-            ? const Center(child: CircularProgressIndicator(color: AppTheme.forestGreen))
-            : ListView.builder(
-                padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0).copyWith(bottom: 100),
-                itemCount: _displayData.length, // 4 days forecast
-                itemBuilder: (context, index) {
-                  final data = _displayData[index];
-                  final formattedDate = DateFormat('d MMMM').format(data['date']);
-                  return _buildForecastCard(formattedDate, data);
-                },
-              ),
+        child:
+            _isLoading
+                ? const Center(
+                  child: CircularProgressIndicator(color: AppTheme.forestGreen),
+                )
+                : _displayData.isEmpty
+                ? Center(
+                  child: TextButton(
+                    onPressed: _fetchForecast,
+                    child: const Text(
+                      'Forecast unavailable. Check GPS and internet, then retry.',
+                    ),
+                  ),
+                )
+                : ListView.builder(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16.0,
+                    vertical: 8.0,
+                  ).copyWith(bottom: 100),
+                  itemCount: _displayData.length, // 4 days forecast
+                  itemBuilder: (context, index) {
+                    final data = _displayData[index];
+                    final formattedDate = DateFormat(
+                      'd MMMM',
+                    ).format(data['date']);
+                    return _buildForecastCard(formattedDate, data);
+                  },
+                ),
       ),
     );
   }
@@ -163,7 +160,11 @@ class _WeatherForecastScreenState extends State<WeatherForecastScreen> {
                 color: AppTheme.forestGreen.withOpacity(0.1),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: const Icon(Icons.wb_sunny_outlined, color: AppTheme.forestGreen, size: 28),
+              child: const Icon(
+                Icons.wb_sunny_outlined,
+                color: AppTheme.forestGreen,
+                size: 28,
+              ),
             ),
             const SizedBox(width: 16),
             Expanded(
@@ -180,11 +181,11 @@ class _WeatherForecastScreenState extends State<WeatherForecastScreen> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    _getLocalizedCondition(context, triggers['condition']?.toString() ?? ''),
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: Colors.grey[600],
+                    _getLocalizedCondition(
+                      context,
+                      triggers['condition']?.toString() ?? '',
                     ),
+                    style: TextStyle(fontSize: 13, color: Colors.grey[600]),
                   ),
                 ],
               ),
@@ -198,7 +199,11 @@ class _WeatherForecastScreenState extends State<WeatherForecastScreen> {
             children: [
               Row(
                 children: [
-                  const Icon(Icons.warning_amber_rounded, color: Colors.orange, size: 18),
+                  const Icon(
+                    Icons.warning_amber_rounded,
+                    color: Colors.orange,
+                    size: 18,
+                  ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
@@ -214,9 +219,13 @@ class _WeatherForecastScreenState extends State<WeatherForecastScreen> {
               const SizedBox(height: 6),
               Text(
                 AppLocalizations.of(context)?.weatherConditionDescription(
-                  _getLocalizedCondition(context, triggers['condition']?.toString() ?? ''),
-                  _getLocalizedDisease(context, disease)
-                ) ?? "Due to ${triggers['condition']}, there is a high chance of ${_getLocalizedDisease(context, disease)}.",
+                      _getLocalizedCondition(
+                        context,
+                        triggers['condition']?.toString() ?? '',
+                      ),
+                      _getLocalizedDisease(context, disease),
+                    ) ??
+                    "Due to ${triggers['condition']}, there is a high chance of ${_getLocalizedDisease(context, disease)}.",
                 style: TextStyle(
                   fontSize: 12,
                   fontStyle: FontStyle.italic,
@@ -239,16 +248,28 @@ class _WeatherForecastScreenState extends State<WeatherForecastScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _buildInfoRow(Icons.thermostat, AppLocalizations.of(context)?.tempLabel ?? "Temp", triggers['temperature'] ?? 'N/A'),
+                _buildInfoRow(
+                  Icons.thermostat,
+                  AppLocalizations.of(context)?.tempLabel ?? "Temp",
+                  triggers['temperature'] ?? 'N/A',
+                ),
                 const SizedBox(height: 8),
-                _buildInfoRow(Icons.water_drop_outlined, AppLocalizations.of(context)?.humidityLabel ?? "Humidity", triggers['humidity'] ?? 'N/A'),
+                _buildInfoRow(
+                  Icons.water_drop_outlined,
+                  AppLocalizations.of(context)?.humidityLabel ?? "Humidity",
+                  triggers['humidity'] ?? 'N/A',
+                ),
                 const Divider(height: 30, color: Colors.orangeAccent),
                 Row(
                   children: [
-                    const Icon(Icons.health_and_safety_outlined, color: AppTheme.forestGreen),
+                    const Icon(
+                      Icons.health_and_safety_outlined,
+                      color: AppTheme.forestGreen,
+                    ),
                     const SizedBox(width: 8),
                     Text(
-                      AppLocalizations.of(context)?.preventiveMeasures ?? "Preventive Measures",
+                      AppLocalizations.of(context)?.preventiveMeasures ??
+                          "Preventive Measures",
                       style: const TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 16,
@@ -258,25 +279,36 @@ class _WeatherForecastScreenState extends State<WeatherForecastScreen> {
                   ],
                 ),
                 const SizedBox(height: 12),
-                ..._getLocalizedManagement(context, disease).map((m) => Padding(
-                  padding: const EdgeInsets.only(bottom: 8.0),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Padding(
-                        padding: EdgeInsets.only(top: 4.0),
-                        child: Icon(Icons.circle, size: 8, color: AppTheme.forestGreen),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          m.toString(),
-                          style: const TextStyle(fontSize: 14, color: Colors.black87),
+                ..._getLocalizedManagement(context, disease)
+                    .map(
+                      (m) => Padding(
+                        padding: const EdgeInsets.only(bottom: 8.0),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Padding(
+                              padding: EdgeInsets.only(top: 4.0),
+                              child: Icon(
+                                Icons.circle,
+                                size: 8,
+                                color: AppTheme.forestGreen,
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Text(
+                                m.toString(),
+                                style: const TextStyle(
+                                  fontSize: 14,
+                                  color: Colors.black87,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                    ],
-                  ),
-                )).toList(),
+                    )
+                    .toList(),
               ],
             ),
           ),
@@ -292,11 +324,19 @@ class _WeatherForecastScreenState extends State<WeatherForecastScreen> {
         const SizedBox(width: 8),
         Text(
           "$label: ",
-          style: TextStyle(fontSize: 14, color: Colors.grey[700], fontWeight: FontWeight.w500),
+          style: TextStyle(
+            fontSize: 14,
+            color: Colors.grey[700],
+            fontWeight: FontWeight.w500,
+          ),
         ),
         Text(
           value,
-          style: const TextStyle(fontSize: 14, color: Colors.black87, fontWeight: FontWeight.bold),
+          style: const TextStyle(
+            fontSize: 14,
+            color: Colors.black87,
+            fontWeight: FontWeight.bold,
+          ),
         ),
       ],
     );
@@ -306,16 +346,25 @@ class _WeatherForecastScreenState extends State<WeatherForecastScreen> {
     final loc = AppLocalizations.of(context);
     if (loc == null) return diseaseKey;
     switch (diseaseKey) {
-      case "Wilt": return loc.diseaseWilt;
-      case "Whip Smut": return loc.diseaseWhipSmut;
-      case "Rust": return loc.diseaseRust;
-      case "Red Rot": return loc.diseaseRedRot;
-      case "Pokkah Boeng": return loc.diseasePokkahBoeng;
-      default: return diseaseKey;
+      case "Wilt":
+        return loc.diseaseWilt;
+      case "Whip Smut":
+        return loc.diseaseWhipSmut;
+      case "Rust":
+        return loc.diseaseRust;
+      case "Red Rot":
+        return loc.diseaseRedRot;
+      case "Pokkah Boeng":
+        return loc.diseasePokkahBoeng;
+      default:
+        return diseaseKey;
     }
   }
 
-  List<String> _getLocalizedManagement(BuildContext context, String diseaseKey) {
+  List<String> _getLocalizedManagement(
+    BuildContext context,
+    String diseaseKey,
+  ) {
     final loc = AppLocalizations.of(context);
     String data = "";
     if (loc != null) {
@@ -335,22 +384,26 @@ class _WeatherForecastScreenState extends State<WeatherForecastScreen> {
           break;
       }
     }
-    
+
     // Fallback internally
     if (data.isEmpty) {
       switch (diseaseKey) {
         case "Wilt":
         case "Red Rot":
-          data = "Set treatment of Trichoderma and Paecilomyces (Phule Trichoderma+) @ 50 g|Soil application of Phule Trichoderma+ @ 20-25 kg/ha";
+          data =
+              "Set treatment of Trichoderma and Paecilomyces (Phule Trichoderma+) @ 50 g|Soil application of Phule Trichoderma+ @ 20-25 kg/ha";
           break;
         case "Whip Smut":
-          data = "Set treatment with hot vapour at 54°C for 2.5 hours|Set treatment with Carbendazim 50% WP @ 10 g per 10 kg seed|Spray Azoxystrobin 18.2% + Difenoconazole 11.4% w/w SC @ 10 ml per 10 litre water";
+          data =
+              "Set treatment with hot vapour at 54°C for 2.5 hours|Set treatment with Carbendazim 50% WP @ 10 g per 10 kg seed|Spray Azoxystrobin 18.2% + Difenoconazole 11.4% w/w SC @ 10 ml per 10 litre water";
           break;
         case "Rust":
-          data = "Spray Mancozeb 75% WG @ 30 g per 10 litre water|Spray Tebuconazole 38.39% w/w SC @ 10 ml per 10 litre water|Spray Azoxystrobin 18.2% w/w + Difenoconazole 11.4% w/w SC @ 10 ml per 10 litre water";
+          data =
+              "Spray Mancozeb 75% WG @ 30 g per 10 litre water|Spray Tebuconazole 38.39% w/w SC @ 10 ml per 10 litre water|Spray Azoxystrobin 18.2% w/w + Difenoconazole 11.4% w/w SC @ 10 ml per 10 litre water";
           break;
         case "Pokkah Boeng":
-          data = "Spray Mancozeb 75% WG @ 30 g per 10 litre water|Spray Carbendazim 50% WP @ 10 g per 10 litre water";
+          data =
+              "Spray Mancozeb 75% WG @ 30 g per 10 litre water|Spray Carbendazim 50% WP @ 10 g per 10 litre water";
           break;
         default:
           return [];
@@ -362,13 +415,18 @@ class _WeatherForecastScreenState extends State<WeatherForecastScreen> {
   String _getLocalizedCondition(BuildContext context, String rawCondition) {
     final loc = AppLocalizations.of(context);
     if (loc == null) return rawCondition;
-    
+
     switch (rawCondition) {
-      case "High day temp": return loc.condHighTemp;
-      case "High humidity": return loc.condHighHum;
-      case "High day temp and low humidity": return loc.condHighTempHum;
-      case "Moderate weather": return loc.condModWeather;
-      default: return rawCondition;
+      case "High day temp":
+        return loc.condHighTemp;
+      case "High humidity":
+        return loc.condHighHum;
+      case "High day temp and low humidity":
+        return loc.condHighTempHum;
+      case "Moderate weather":
+        return loc.condModWeather;
+      default:
+        return rawCondition;
     }
   }
 }

@@ -19,6 +19,6 @@ def fix_file(filepath, extra):
             f.write('\n}\n')
         print("Updated " + filepath)
 
-fix_file('c:\\Data-Ayush\\FINAL_YEAR-project\\app-protoype\\lib\\l10n\\app_en.arb', '  "condHighTemp": "High day temperature",\n  "condHighHum": "High humidity",\n  "condModWeather": "Moderate weather",\n  "condHighTempHum": "High day temperature and low humidity"')
-fix_file('c:\\Data-Ayush\\FINAL_YEAR-project\\app-protoype\\lib\\l10n\\app_hi.arb', '  "condHighTemp": "उच्च दिन का तापमान",\n  "condHighHum": "उच्च आर्द्रता (नमी)",\n  "condModWeather": "मध्यम मौसम",\n  "condHighTempHum": "उच्च दिन का तापमान और कम नमी"')
-fix_file('c:\\Data-Ayush\\FINAL_YEAR-project\\app-protoype\\lib\\l10n\\app_mr.arb', '  "condHighTemp": "दिवसाचे उच्च तापमान",\n  "condHighHum": "उच्च आर्द्रता (दमटपणा)",\n  "condModWeather": "मध्यम हवामान",\n  "condHighTempHum": "दिवसाचे उच्च तापमान आणि कमी आर्द्रता"')
+fix_file('lib/l10n/n  "condHighTempHum": "High day temperature and low humidity"')
+fix_file('lib/l10n/n  "condHighTempHum": "उच्च दिन का तापमान और कम नमी"')
+fix_file('lib/l10n/n  "condHighTempHum": "दिवसाचे उच्च तापमान आणि कमी आर्द्रता"')

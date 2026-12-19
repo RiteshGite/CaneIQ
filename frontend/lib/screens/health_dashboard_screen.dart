@@ -1,3 +1,4 @@
+import 'gis_map_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:sugar_ai/theme/app_theme.dart';
 import 'package:sugar_ai/models/field_boundary.dart';
@@ -12,7 +13,6 @@ import 'package:flutter_map/flutter_map.dart'
         Polygon,
         InteractionOptions,
         InteractiveFlag;
-import 'package:latlong2/latlong.dart' show LatLng;
 import 'package:sugar_ai/models/alert_item.dart';
 import 'package:sugar_ai/l10n/app_localizations.dart';
 import 'package:sugar_ai/utils/number_localizer.dart';
@@ -45,64 +45,48 @@ class _HealthDashboardScreenState extends State<HealthDashboardScreen> {
   }
 
   Future<void> _initData() async {
+    if (!mounted) return;
+    setState(() {
+      _isLoading = true;
+      _errorMessage = '';
+      _weatherData = _healthData = _forecastData = null;
+    });
     try {
-      if (widget.field != null) {
-        _currentField = widget.field;
-      } else {
-        // Find latest field
-        final fields = await _storageService.getAllFields();
-        if (fields.isNotEmpty) {
-          _currentField = fields.first;
+      _currentField =
+          widget.field ?? (await _storageService.getAllFields()).firstOrNull;
+      final field = _currentField;
+      if (field == null || !mounted) return;
+      final center = field.center;
+      Future<void> load(
+        Future<Map<String, dynamic>> call,
+        void Function(Map<String, dynamic>) apply,
+      ) async {
+        try {
+          final data = await call;
+          if (mounted) setState(() => apply(data));
+        } catch (error) {
+          debugPrint('Field data unavailable: $error');
         }
       }
 
-      if (_currentField != null) {
-        // Calculate center for weather
-        double sumLat = 0;
-        double sumLon = 0;
-        for (var p in _currentField!.points) {
-          sumLat += p.latitude;
-          sumLon += p.longitude;
-        }
-        final centerLat = sumLat / _currentField!.points.length;
-        final centerLon = sumLon / _currentField!.points.length;
-
-        // Fetch Weather
-        try {
-          _weatherData = await _apiService.getCurrentWeather(
-            centerLat,
-            centerLon,
-          );
-        } catch (e) {
-          print("Weather fetch error: $e"); // Allow partial failure
-        }
-
-        // Fetch Health
-        try {
-          _healthData = await _apiService.analyzeHealth(_currentField!.points);
-        } catch (e) {
-          print("Health fetch error: $e");
-        }
-
-        // Fetch Forecast for Alert
-        try {
-          _forecastData = await _apiService.getWeatherForecast(
-            centerLat,
-            centerLon,
-          );
-        } catch (e) {
-          print("Forecast fetch error: $e");
-        }
-      }
-
-      setState(() {
-        _isLoading = false;
-      });
-    } catch (e) {
-      setState(() {
-        _isLoading = false;
-        _errorMessage = e.toString();
-      });
+      await Future.wait([
+        load(
+          _apiService.getCurrentWeather(center.latitude, center.longitude),
+          (data) => _weatherData = data,
+        ),
+        load(
+          _apiService.analyzeHealth(field.points),
+          (data) => _healthData = data,
+        ),
+        load(
+          _apiService.getWeatherForecast(center.latitude, center.longitude),
+          (data) => _forecastData = data,
+        ),
+      ]);
+    } catch (error) {
+      _errorMessage = error.toString();
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 
@@ -116,16 +100,17 @@ class _HealthDashboardScreenState extends State<HealthDashboardScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: Navigator.canPop(context)
-          ? AppBar(
-              backgroundColor: AppTheme.backgroundLight,
-              elevation: 0,
-              leading: IconButton(
-                icon: const Icon(Icons.arrow_back, color: Colors.black),
-                onPressed: () => Navigator.pop(context),
-              ),
-            )
-          : null,
+      appBar:
+          Navigator.canPop(context)
+              ? AppBar(
+                backgroundColor: AppTheme.backgroundLight,
+                elevation: 0,
+                leading: IconButton(
+                  icon: const Icon(Icons.arrow_back, color: Colors.black),
+                  onPressed: () => Navigator.pop(context),
+                ),
+              )
+              : null,
       body: Container(
         decoration: BoxDecoration(
           gradient: LinearGradient(
@@ -135,73 +120,108 @@ class _HealthDashboardScreenState extends State<HealthDashboardScreen> {
           ),
         ),
         child: SafeArea(
-          child: _isLoading
-              ? const Center(
-                  child: CircularProgressIndicator(color: AppTheme.forestGreen),
-                )
-              : _errorMessage.isNotEmpty
-              ? Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(20.0),
-                    child: Text(
-                      "Error: $_errorMessage",
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(color: Colors.redAccent),
+          child:
+              _isLoading
+                  ? const Center(
+                    child: CircularProgressIndicator(
+                      color: AppTheme.forestGreen,
+                    ),
+                  )
+                  : _errorMessage.isNotEmpty
+                  ? Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(20.0),
+                      child: Text(
+                        "Error: $_errorMessage",
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(color: Colors.redAccent),
+                      ),
+                    ),
+                  )
+                  : _currentField == null
+                  ? Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.map_outlined,
+                          color: AppTheme.forestGreen,
+                          size: 48,
+                        ),
+                        const SizedBox(height: 12),
+                        Text(AppLocalizations.of(context)!.noFieldAvailable),
+                        const SizedBox(height: 12),
+                        FilledButton.icon(
+                          icon: const Icon(Icons.add),
+                          label: Text(
+                            AppLocalizations.of(context)!.addNewField,
+                          ),
+                          onPressed: () async {
+                            await Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const GisMapScreen(),
+                              ),
+                            );
+                            if (mounted) await _initData();
+                          },
+                        ),
+                      ],
+                    ),
+                  )
+                  : SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(
+                      20,
+                      10,
+                      20,
+                      100,
+                    ), // Bottom padding for nav bar
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          _currentField?.name ??
+                              AppLocalizations.of(context)?.healthDashboard ??
+                              "Health Dashboard",
+                          style: AppTheme.textTheme.displayLarge,
+                        ),
+                        const SizedBox(height: 20),
+
+                        if (_weatherData == null ||
+                            _healthData == null ||
+                            _forecastData == null)
+                          TextButton.icon(
+                            onPressed: _initData,
+                            icon: const Icon(Icons.refresh),
+                            label: const Text('Some data unavailable. Retry'),
+                          ),
+                        // 1. Weather Card
+                        _buildWeatherCard(),
+                        const SizedBox(height: 20),
+
+                        // 2. Field Stress Heatmap
+                        Text(
+                          AppLocalizations.of(context)?.fieldStressMap ??
+                              "Field Stress Map",
+                          style: AppTheme.textTheme.titleLarge,
+                        ),
+                        const SizedBox(height: 10),
+                        _buildHeatmapPreview(),
+                        const SizedBox(height: 30),
+
+                        // 4. Current Dynamic Conditions Alert
+                        Text(
+                          AppLocalizations.of(context)?.latestAlerts ??
+                              "Latest Alerts",
+                          style: AppTheme.textTheme.titleLarge,
+                        ),
+                        const SizedBox(height: 15),
+                        if (_forecastData != null)
+                          _buildCurrentConditionAlert(),
+                        const SizedBox(height: 10),
+                      ],
                     ),
                   ),
-                )
-              : _currentField == null
-              ? Center(
-                  child: Text(
-                    AppLocalizations.of(context)?.noFieldAvailable ??
-                        "No field available to analyze.",
-                    style: const TextStyle(color: Colors.grey),
-                  ),
-                )
-              : SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(
-                    20,
-                    10,
-                    20,
-                    100,
-                  ), // Bottom padding for nav bar
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        _currentField?.name ??
-                            AppLocalizations.of(context)?.healthDashboard ??
-                            "Health Dashboard",
-                        style: AppTheme.textTheme.displayLarge,
-                      ),
-                      const SizedBox(height: 20),
-
-                      // 1. Weather Card
-                      _buildWeatherCard(),
-                      const SizedBox(height: 20),
-
-                      // 2. Field Stress Heatmap
-                      Text(
-                        AppLocalizations.of(context)?.fieldStressMap ??
-                            "Field Stress Map",
-                        style: AppTheme.textTheme.titleLarge,
-                      ),
-                      const SizedBox(height: 10),
-                      _buildHeatmapPreview(),
-                      const SizedBox(height: 30),
-
-                      // 4. Current Dynamic Conditions Alert
-                      Text(
-                        AppLocalizations.of(context)?.latestAlerts ??
-                            "Latest Alerts",
-                        style: AppTheme.textTheme.titleLarge,
-                      ),
-                      const SizedBox(height: 15),
-                      _buildCurrentConditionAlert(),
-                      const SizedBox(height: 10),
-                    ],
-                  ),
-                ),
         ),
       ),
     );
@@ -314,21 +334,14 @@ class _HealthDashboardScreenState extends State<HealthDashboardScreen> {
         status.toLowerCase().contains("stress") ||
         status.toLowerCase().contains("unhealthy") ||
         status.toLowerCase().contains("fungal");
-    final overlayColor = isStressed
-        ? Colors.red.withOpacity(0.5)
-        : Colors.green.withOpacity(0.5);
-    final borderColor = isStressed ? Colors.red : Colors.green;
-
-    // Center camera
-    double sumLat = 0, sumLon = 0;
-    for (var p in _currentField!.points) {
-      sumLat += p.latitude;
-      sumLon += p.longitude;
-    }
-    final center = LatLng(
-      sumLat / _currentField!.points.length,
-      sumLon / _currentField!.points.length,
-    );
+    final borderColor =
+        _healthData?['mean_ndvi'] == null
+            ? Colors.grey
+            : isStressed
+            ? Colors.red
+            : Colors.green;
+    final overlayColor = borderColor.withValues(alpha: 0.4);
+    final center = _currentField!.center;
 
     return Container(
       height: 300,
@@ -385,9 +398,12 @@ class _HealthDashboardScreenState extends State<HealthDashboardScreen> {
                 child: Text(
                   "${AppLocalizations.of(context)?.statusLabel ?? 'Status:'} $status",
                   style: TextStyle(
-                    color: isStressed
-                        ? Colors.redAccent
-                        : Colors.lightGreenAccent,
+                    color:
+                        _healthData == null
+                            ? Colors.white
+                            : isStressed
+                            ? Colors.redAccent
+                            : Colors.lightGreenAccent,
                     fontWeight: FontWeight.bold,
                     fontSize: 12,
                   ),

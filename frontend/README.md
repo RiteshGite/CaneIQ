@@ -1,90 +1,49 @@
+# CaneIQ Android app
 
-# 🌱 CaneIQ - AI-Based Precision Farming for Sugarcane Cultivation
+[Project setup](../README.md) · [API](../backend/README.md) · [ML pipeline](../ml/README.md)
 
-**Empowering farmers with AI-driven decisions 🌱🤖**
+Flutter renders the dashboard, map, camera and forecast. Riverpod manages app state, Hive persists named boundaries on the device and the HTTP service talks to FastAPI. The Android application ID is `com.example.sugar_ai`.
 
-CaneIQ is an AI-powered Flutter application designed to assist farmers in **precision farming for sugarcane cultivation**. The app provides intelligent insights for crop health monitoring, disease detection, and smart farming practices.
+## Run from Android Studio
 
----
-
-## 🚀 Features
-
-* 📊 Smart Dashboard (Farm Overview)
-* 🌿 Sugarcane Disease Detection (AI-based)
-* 📷 Image Upload & Analysis
-* 🤖 AI Chatbot for Farmer Assistance
-* 📈 Forecast & Yield Insights
-* 💧 Smart Irrigation Suggestions (future scope)
-* 🌐 Multi-language Support (English + Marathi + Hindi)
-
----
-
-## 🤖 AI Chatbot
-
-CaneIQ includes an intelligent chatbot that helps farmers by answering queries related to:
-
-* 🌱 Crop health & diseases
-* 💊 Fertilizer recommendations
-* 💧 Irrigation guidance
-* 🌦️ Weather-based suggestions
-
----
-
-## 🛠️ Tech Stack
-
-* **Frontend:** Flutter
-* **Backend:** FastAPI
-* **AI Model:** TensorFlow / Python
-* **Chatbot:** Gemini API
-
----
-
-## 📂 Project Structure
-
-```
-lib/
-├── screens/
-│    ├── home_screen.dart
-│    ├── disease_screen.dart
-│    ├── chatbot_screen.dart
-│    ├── forecast_screen.dart
-├── widgets/
-├── services/
-├── models/
-└── main.dart
-```
-
----
-
-## ⚙️ Getting Started
-
-### Prerequisites
-
-* Flutter SDK installed
-* Android Studio / VS Code
-
-### Installation
+1. Complete the [one-time setup](../README.md#quick-start). Open this `frontend/` directory in Android Studio with the Flutter and Dart plugins enabled. Set the Flutter SDK path and open `lib/main.dart`.
+2. Start the [API](../backend/README.md#run) on the computer. For a virtual device, start one AVD in Device Manager. For a phone, enable USB debugging, plug it in and approve the connection.
+3. In the terminal, run `adb devices`. Copy the selected device ID and substitute it for `DEVICE_ID` below.
 
 ```bash
-git clone https://github.com/RiteshGite/CaneIQ.git
-cd frontend
+adb -s DEVICE_ID reverse tcp:8000 tcp:8000
 flutter pub get
-flutter run
+flutter run -d DEVICE_ID
 ```
 
----
+You can also select the same device and press Run in Android Studio after forwarding the port. The app uses `http://localhost:8000/api/v1`. ADB reverse connects that address on Android to the API on the host. Reapply it when reconnecting. If `adb` is missing from the shell, add your SDK’s `platform-tools` directory to PATH.
 
-## 🔮 Future Enhancements
+## Emulator shortcut on Linux
 
-* 🎙️ Voice-enabled chatbot
-* 📡 IoT Integration
-* 🌍 Regional language expansion
-* 🤖 Advanced AI crop prediction
+From the repository root, run `./run-android.sh` with the Android SDK under `$HOME/Android/Sdk` or set `ANDROID_HOME`. The script uses Bash, curl, timeout, Flutter and a backend virtual environment at `backend/venv`. It starts an x86_64 AVD with two cores and 2 GB of guest RAM. Set `CANEIQ_AVD` for a different AVD name.
 
----
+The Pixel_8a shortcut applies the campus GPS preset on each run. To use a different position, change the emulator’s location and tap the map crosshair. The map search accepts a place name or `latitude, longitude`. The blue dot represents GPS. A saved polygon represents the farm. The phone build uses the phone’s own location permissions.
 
-## 🙌 Contribution
+## Source guide
 
-Contributions are welcome! Feel free to fork this repo and submit a pull request.
+| Path | Responsibility |
+| --- | --- |
+| [lib/main.dart](lib/main.dart) | Initializes Hive, app theme, locales and the splash screen |
+| [lib/screens/](lib/screens/) | Home, field drawing, Insights, chat, forecast and scanner flows |
+| [lib/services/](lib/services/) | API requests, 30-minute in-memory caching, weather coordinates and saved boundaries |
+| [lib/models/](lib/models/) | Boundaries, alert logic and localized treatment mappings |
+| [lib/l10n/](lib/l10n/) | English, Marathi and Hindi ARB messages and generated localizations |
+| [test/](test/) | Startup, persistence, coordinate search and inconclusive scans |
 
----
+## Development checks
+
+Run from `frontend/`. Regenerate translations after editing ARB files.
+
+```bash
+flutter gen-l10n
+flutter test
+flutter analyze
+flutter build apk --debug
+```
+
+The general debug APK is written to `build/app/outputs/flutter-apk/app-debug.apk`. The launcher builds an emulator-specific x86_64 APK. Use `flutter run` for a physical phone. The other Flutter platform folders are included as project scaffolding. Android is the verified target.
