@@ -1,3 +1,4 @@
+import '../models/irrigation_status.dart';
 import 'package:flutter/foundation.dart' show kReleaseMode;
 import 'package:latlong2/latlong.dart' show LatLng;
 import '../services/farm_location.dart';
@@ -135,6 +136,161 @@ class _HomeDashboardState extends State<_HomeDashboard> {
   int _request = 0;
   String _weatherSource = '';
 
+  final _irrigationKey = GlobalKey();
+  final Map<String, num?> _readings = {};
+
+  Future<void> _readField(FieldBoundary field, int request) async {
+    num? value;
+    try {
+      final p = field.center;
+      final data = await _apiService.getCurrentWeather(p.latitude, p.longitude);
+      value = data['root_moisture'] as num?;
+    } catch (_) {
+      // One network failure must not hide the other fields.
+    }
+    if (mounted && request == _request) {
+      setState(() => _readings[field.id] = value);
+    }
+  }
+
+  Future<void> _deleteField(FieldBoundary field) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder:
+          (ctx) => AlertDialog(
+            title: const Text('Delete field?'),
+            content: Text(
+              'Remove “${field.name}” and its boundary from this device? This cannot be undone.',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: Text(MaterialLocalizations.of(ctx).cancelButtonLabel),
+              ),
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                child: const Text(
+                  'Delete',
+                  style: TextStyle(color: Colors.red),
+                ),
+              ),
+            ],
+          ),
+    );
+    if (confirmed != true || !mounted) return;
+    try {
+      await _storageService.deleteField(field.id);
+      await _loadFields();
+    } catch (_) {
+      if (mounted)
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Could not update fields. Please retry.'),
+          ),
+        );
+    }
+  }
+
+  Widget _irrigationCard() {
+    final loc = AppLocalizations.of(context)!;
+    return Container(
+      key: _irrigationKey,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: Colors.blueGrey.shade100),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.water_drop, color: Colors.blue),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  loc.irrigationStatus,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+              IconButton(
+                tooltip: 'Refresh weather and moisture',
+                onPressed: () {
+                  _apiService.clearCache();
+                  _loadFields();
+                },
+                icon: const Icon(Icons.refresh),
+              ),
+            ],
+          ),
+          if (_savedFields.isEmpty)
+            const Text('Add a field to see its irrigation status.'),
+          for (final field in _savedFields)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: Row(
+                children: [
+                  Expanded(child: Text(field.name)),
+                  const SizedBox(width: 8),
+                  if (!_readings.containsKey(field.id))
+                    const Text('Loading…')
+                  else
+                    Builder(
+                      builder: (_) {
+                        final value = _readings[field.id];
+                        final (
+                          label,
+                          color,
+                        ) = switch (IrrigationStatus.fromReading(value)) {
+                          IrrigationStatus.critical => (
+                            loc.critical,
+                            Colors.red.shade800,
+                          ),
+                          IrrigationStatus.monitor => (
+                            'Monitor',
+                            Colors.orange.shade900,
+                          ),
+                          IrrigationStatus.adequate => (
+                            loc.adequate,
+                            AppTheme.forestGreen,
+                          ),
+                          IrrigationStatus.unavailable => (
+                            'Unavailable',
+                            Colors.blueGrey,
+                          ),
+                        };
+                        return Flexible(
+                          child: Text(
+                            value != null &&
+                                    IrrigationStatus.fromReading(value) !=
+                                        IrrigationStatus.unavailable
+                                ? '$label · ${(100 * value).toStringAsFixed(1)}%'
+                                : label,
+                            style: TextStyle(
+                              color: color,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                ],
+              ),
+            ),
+          if (_savedFields.isNotEmpty)
+            const Text(
+              'Estimated soil moisture at 7–28 cm (Open-Meteo). Check soil on site before watering.',
+              style: TextStyle(fontSize: 12, color: Colors.black54),
+            ),
+        ],
+      ),
+    );
+  }
+
   Future<void> _loadFields() async {
     if (!mounted) return;
     final request = ++_request;
@@ -142,16 +298,26 @@ class _HomeDashboardState extends State<_HomeDashboard> {
     if (!mounted || request != _request) return;
     setState(() {
       _savedFields = fields;
+      _readings.clear();
+      _weatherSource = '';
       _currentWeather = _healthData = _soilData = null;
       _weatherLoading = true;
       _isFetchingAlerts = fields.isNotEmpty && !kReleaseMode;
     });
+    for (final field in fields.skip(1)) {
+      _readField(field, request);
+    }
     final location = await weatherLocation(
       fields,
     ).then<LatLng?>((p) => p, onError: (_) => null);
     if (location == null) {
       if (mounted && request == _request)
-        setState(() => _weatherLoading = false);
+        setState(() {
+          _weatherLoading = false;
+          if (fields.isNotEmpty)
+            _readings[fields.first.id] =
+                _currentWeather?["root_moisture"] as num?;
+        });
       return;
     }
     if (!mounted || request != _request) return;
@@ -173,7 +339,12 @@ class _HomeDashboardState extends State<_HomeDashboard> {
       // The card offers retry when the service is unavailable.
     } finally {
       if (mounted && request == _request)
-        setState(() => _weatherLoading = false);
+        setState(() {
+          _weatherLoading = false;
+          if (fields.isNotEmpty)
+            _readings[fields.first.id] =
+                _currentWeather?["root_moisture"] as num?;
+        });
     }
   }
 
@@ -414,6 +585,7 @@ class _HomeDashboardState extends State<_HomeDashboard> {
                       ),
                       const SizedBox(height: 25),
 
+                      _irrigationCard(), const SizedBox(height: 20),
                       // My Fields Section
                       Container(
                         padding: const EdgeInsets.all(20),
@@ -505,7 +677,14 @@ class _HomeDashboardState extends State<_HomeDashboard> {
                                             ? 'View insights'
                                             : "${data['status']} · ${data['observation_date'] ?? ''}",
                                       ),
-                                      trailing: const Icon(Icons.chevron_right),
+                                      trailing: IconButton(
+                                        tooltip: 'Delete ${field.name}',
+                                        icon: const Icon(
+                                          Icons.delete_outline,
+                                          color: Colors.red,
+                                        ),
+                                        onPressed: () => _deleteField(field),
+                                      ),
                                       onTap:
                                           () => Navigator.push(
                                             context,
@@ -515,7 +694,7 @@ class _HomeDashboardState extends State<_HomeDashboard> {
                                                     field: field,
                                                   ),
                                             ),
-                                          ),
+                                          ).then((_) => _loadFields()),
                                     ),
                                   );
                                 }
@@ -553,7 +732,7 @@ class _HomeDashboardState extends State<_HomeDashboard> {
 
                       if (kReleaseMode)
                         const Text(
-                          'See Forecast for weather alerts. Satellite analysis is unavailable in this build.',
+                          'Review soil estimates above and check Forecast before watering.',
                         )
                       else if (_isFetchingAlerts)
                         const Center(
@@ -674,8 +853,10 @@ class _HomeDashboardState extends State<_HomeDashboard> {
                             const SizedBox(width: 10),
                             _buildQuickActionBtn(
                               Icons.map_outlined,
-                              AppLocalizations.of(context)?.viewNdviMap ??
-                                  "View NDVI Map",
+                              kReleaseMode
+                                  ? "Field insights"
+                                  : AppLocalizations.of(context)?.viewNdviMap ??
+                                      "View NDVI Map",
                             ),
                             const SizedBox(width: 10),
                             _buildQuickActionBtn(
@@ -961,33 +1142,56 @@ class _HomeDashboardState extends State<_HomeDashboard> {
   }
 
   Widget _buildQuickActionBtn(IconData icon, String label) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.grey.shade200),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.02),
-            blurRadius: 4,
-            offset: const Offset(0, 2),
+    return InkWell(
+      onTap: () {
+        if (icon == Icons.water_drop_outlined) {
+          final card = _irrigationKey.currentContext;
+          if (card != null)
+            Scrollable.ensureVisible(
+              card,
+              duration: const Duration(milliseconds: 300),
+            );
+          return;
+        }
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder:
+                (_) =>
+                    icon == Icons.map_outlined
+                        ? const HealthDashboardScreen()
+                        : const DiseaseScannerScreen(),
           ),
-        ],
-      ),
-      child: Row(
-        children: [
-          Icon(icon, color: AppTheme.forestGreen, size: 20),
-          const SizedBox(width: 8),
-          Text(
-            label,
-            style: const TextStyle(
-              color: Colors.black87,
-              fontWeight: FontWeight.w600,
-              fontSize: 13,
+        ).then((_) => _loadFields());
+      },
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: Colors.grey.shade200),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.02),
+              blurRadius: 4,
+              offset: const Offset(0, 2),
             ),
-          ),
-        ],
+          ],
+        ),
+        child: Row(
+          children: [
+            Icon(icon, color: AppTheme.forestGreen, size: 20),
+            const SizedBox(width: 8),
+            Text(
+              label,
+              style: const TextStyle(
+                color: Colors.black87,
+                fontWeight: FontWeight.w600,
+                fontSize: 13,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

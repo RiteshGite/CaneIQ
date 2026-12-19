@@ -29,6 +29,8 @@ class HealthApiService {
       'humidity': "${current['relative_humidity_2m']}%",
       'cloud_cover': "${current['cloud_cover'] ?? '--'}%",
       'wind_speed': "${current['wind_speed_10m'] ?? '--'} km/h",
+      if (current.containsKey("soil_moisture_7_to_28cm"))
+        "root_moisture": current["soil_moisture_7_to_28cm"],
       'soil_moisture':
           moisture == null ? 'N/A' : '${(moisture * 100).round()}%',
     };
@@ -59,7 +61,7 @@ class HealthApiService {
                   'latitude': lat.toString(),
                   'longitude': lon.toString(),
                   'current':
-                      'temperature_2m,relative_humidity_2m,cloud_cover,wind_speed_10m,soil_moisture_0_to_7cm',
+                      'temperature_2m,relative_humidity_2m,cloud_cover,wind_speed_10m,soil_moisture_0_to_7cm,soil_moisture_7_to_28cm',
                   'timezone': 'auto',
                 })
                 : Uri.parse('$baseUrl/current-weather?lat=$lat&lon=$lon'),

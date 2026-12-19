@@ -13,7 +13,7 @@ class CurrentWeather:
                 "relative_humidity_2m", 
                 "cloud_cover", 
                 "wind_speed_10m",
-                "soil_moisture_0_to_7cm"
+                "soil_moisture_0_to_7cm", "soil_moisture_7_to_28cm"
             ],
             "timezone": "auto"
         }
@@ -33,6 +33,7 @@ class CurrentWeather:
                 "cloud_cover": f"{data.get('cloud_cover')}%",
                 "wind_speed": f"{data.get('wind_speed_10m')} km/h",
                 "soil_moisture": formatted_moisture,
+                "root_moisture": data.get("soil_moisture_7_to_28cm"),
                 "status": "Success"
             }
         except Exception as e:
