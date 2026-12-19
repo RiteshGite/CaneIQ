@@ -88,5 +88,6 @@ configurations.all {
 }
 
 dependencies {
+    implementation("com.google.android.gms:play-services-auth:22.0.0")
     implementation("com.microsoft.onnxruntime:onnxruntime-android:1.23.2")
 }

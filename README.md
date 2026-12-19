@@ -12,7 +12,7 @@ CaneIQ helps growers map sugarcane fields, check weather and screen leaf photos.
 
 Open the APK on your Android phone and follow Android’s installation prompts. Only install an APK you trust. You can verify its SHA-256 against the release checksum. Update with the same app installed to retain locally saved fields.
 
-The standalone version includes English, Marathi and Hindi UI, mapping, per-field irrigation estimates, current weather, four-day forecasts and on-device scanning. Chat and Earth Engine satellite analysis are excluded. The development setup below also supports an optional local Python API.
+The standalone version includes English, Marathi and Hindi UI, mapping, per-field irrigation estimates, current weather, four-day forecasts and on-device scanning. Earth Engine analysis is optional in v1.2.0. Chat remains available only in the development setup. The development setup below also supports an optional local Python API.
 
 [Android app](frontend/README.md) · [API and credentials](backend/README.md) · [ML training](ml/README.md) · [Publishing](deploy/README.md) · [Troubleshooting](#troubleshooting)
 
@@ -24,12 +24,21 @@ The standalone version includes English, Marathi and Hindi UI, mapping, per-fiel
 | Irrigation Status | Shows Open-Meteo modeled soil moisture at 7–28 cm for each saved field center. Tap refresh for updated readings. Nearby fields can share a weather grid cell. |
 | My Fields | Tap the trash icon beside a field and confirm its name to permanently remove its local boundary. Weather switches to the newest remaining field or device location. |
 | Field Mapping | Find a village or paste latitude and longitude, choose satellite or street view, mark at least three corners and save a named boundary. |
-| Insights | Shows the field boundary and weather. Development builds with Earth Engine can also show a field-wide vegetation index (NDVI). |
+| Insights | Shows the field boundary and weather. Tap Set up Earth Engine to enable a field-wide vegetation index (NDVI) on Android. |
 | Forecast | Shows four days of forecast data and weather-based risk alerts. These alerts are screening rules, not confirmed diagnoses. |
 | Image Help | Screens photos on Android using six-class EfficientNet-B1. Debug builds use the local API. Uncertain predictions offer a retry and general preventive guidance. |
 | Ask to AI (local development only) | Uses the saved field and a Gemini API key to answer sugarcane questions. |
 
 The irrigation card uses screening thresholds for volumetric water content. Critical means below 20%, Monitor means 20–30%, and Adequate means above 30%. Unavailable means no valid estimate. These estimates do not measure actual irrigation or account for soil type. Check the soil before watering.
+
+## Satellite insights on Android
+
+1. Save a field, then open it from **My Fields**. The Insights tab opens the newest field.
+2. In **Satellite insights → Set up Earth Engine**, enter the ID of a [registered Earth Engine project](https://developers.google.com/earth-engine/guides/access) with the API enabled. Use an account that can compute values and use services on that project.
+3. Tap **Save → Analyze with Google**. Choose the authorized account and grant read-only access. A test-mode OAuth app requires an approved test account. Google Play services and internet access are required.
+4. Review the observation date and mean NDVI. The app selects the latest Sentinel-2 surface reflectance scene within 90 UTC days with less than 20% scene cloud cover. It averages valid vegetation, bare ground and water pixels inside the field at 10 m. The overlay shows one field average. Below 0.4 flags a field for inspection. Bare soil, harvesting and water can also lower the index. If the chosen scene has no valid pixels, try again later.
+
+Only the project ID is saved by the integration. Analysis sends the selected boundary to Google Earth Engine and consumes project quota. Tap the project ID to change or forget it. To revoke consent, remove the app in [Google Account connections](https://myaccount.google.com/connections). No service-account file is needed on Android.
 
 ## How the components fit together
 
@@ -41,6 +50,7 @@ flowchart LR
     A --> C[Map tiles, place search and weather]
     B --> D[Open-Meteo]
     B --> E[Google Earth Engine]
+    A -->|Optional Android OAuth| E
     B --> F[Gemini]
     B --> G[Six-class PyTorch model]
     I[ML notebooks] --> J[Separate eleven-class checkpoint]

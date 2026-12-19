@@ -1,0 +1,320 @@
+{
+  "result": "0",
+  "values": {
+    "2": {
+      "functionInvocationValue": {
+        "functionName": "GeometryConstructors.Polygon",
+        "arguments": {
+          "coordinates": {
+            "constantValue": "FIELD_RING"
+          }
+        }
+      }
+    },
+    "4": {
+      "constantValue": "system:time_start"
+    },
+    "1": {
+      "functionInvocationValue": {
+        "functionName": "Collection.limit",
+        "arguments": {
+          "ascending": {
+            "constantValue": false
+          },
+          "collection": {
+            "functionInvocationValue": {
+              "functionName": "Collection.filter",
+              "arguments": {
+                "collection": {
+                  "functionInvocationValue": {
+                    "functionName": "Collection.filter",
+                    "arguments": {
+                      "collection": {
+                        "functionInvocationValue": {
+                          "functionName": "Collection.filter",
+                          "arguments": {
+                            "collection": {
+                              "functionInvocationValue": {
+                                "functionName": "ImageCollection.load",
+                                "arguments": {
+                                  "id": {
+                                    "constantValue": "COPERNICUS/S2_SR_HARMONIZED"
+                                  }
+                                }
+                              }
+                            },
+                            "filter": {
+                              "functionInvocationValue": {
+                                "functionName": "Filter.intersects",
+                                "arguments": {
+                                  "leftField": {
+                                    "constantValue": ".all"
+                                  },
+                                  "rightValue": {
+                                    "functionInvocationValue": {
+                                      "functionName": "Feature",
+                                      "arguments": {
+                                        "geometry": {
+                                          "valueReference": "2"
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "filter": {
+                        "functionInvocationValue": {
+                          "functionName": "Filter.dateRangeContains",
+                          "arguments": {
+                            "leftValue": {
+                              "functionInvocationValue": {
+                                "functionName": "DateRange",
+                                "arguments": {
+                                  "end": {
+                                    "constantValue": "END_DATE"
+                                  },
+                                  "start": {
+                                    "constantValue": "START_DATE"
+                                  }
+                                }
+                              }
+                            },
+                            "rightField": {
+                              "valueReference": "4"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "filter": {
+                  "functionInvocationValue": {
+                    "functionName": "Filter.lessThan",
+                    "arguments": {
+                      "leftField": {
+                        "constantValue": "CLOUDY_PIXEL_PERCENTAGE"
+                      },
+                      "rightValue": {
+                        "constantValue": 20
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "key": {
+            "valueReference": "4"
+          }
+        }
+      }
+    },
+    "5": {
+      "functionInvocationValue": {
+        "functionName": "Collection.first",
+        "arguments": {
+          "collection": {
+            "valueReference": "1"
+          }
+        }
+      }
+    },
+    "6": {
+      "functionInvocationValue": {
+        "functionName": "Image.select",
+        "arguments": {
+          "bandSelectors": {
+            "constantValue": [
+              "SCL"
+            ]
+          },
+          "input": {
+            "valueReference": "5"
+          }
+        }
+      }
+    },
+    "0": {
+      "functionInvocationValue": {
+        "functionName": "If",
+        "arguments": {
+          "condition": {
+            "functionInvocationValue": {
+              "functionName": "Collection.size",
+              "arguments": {
+                "collection": {
+                  "valueReference": "1"
+                }
+              }
+            }
+          },
+          "falseCase": {
+            "constantValue": {
+              "empty": true
+            }
+          },
+          "trueCase": {
+            "dictionaryValue": {
+              "values": {
+                "date": {
+                  "functionInvocationValue": {
+                    "functionName": "Date.format",
+                    "arguments": {
+                      "date": {
+                        "functionInvocationValue": {
+                          "functionName": "Image.date",
+                          "arguments": {
+                            "image": {
+                              "valueReference": "5"
+                            }
+                          }
+                        }
+                      },
+                      "format": {
+                        "constantValue": "yyyy-MM-dd"
+                      }
+                    }
+                  }
+                },
+                "mean_ndvi": {
+                  "functionInvocationValue": {
+                    "functionName": "Dictionary.get",
+                    "arguments": {
+                      "dictionary": {
+                        "functionInvocationValue": {
+                          "functionName": "Image.reduceRegion",
+                          "arguments": {
+                            "geometry": {
+                              "valueReference": "2"
+                            },
+                            "image": {
+                              "functionInvocationValue": {
+                                "functionName": "Image.updateMask",
+                                "arguments": {
+                                  "image": {
+                                    "functionInvocationValue": {
+                                      "functionName": "Image.normalizedDifference",
+                                      "arguments": {
+                                        "bandNames": {
+                                          "constantValue": [
+                                            "B8",
+                                            "B4"
+                                          ]
+                                        },
+                                        "input": {
+                                          "valueReference": "5"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "mask": {
+                                    "functionInvocationValue": {
+                                      "functionName": "Image.or",
+                                      "arguments": {
+                                        "image1": {
+                                          "functionInvocationValue": {
+                                            "functionName": "Image.or",
+                                            "arguments": {
+                                              "image1": {
+                                                "functionInvocationValue": {
+                                                  "functionName": "Image.eq",
+                                                  "arguments": {
+                                                    "image1": {
+                                                      "valueReference": "6"
+                                                    },
+                                                    "image2": {
+                                                      "functionInvocationValue": {
+                                                        "functionName": "Image.constant",
+                                                        "arguments": {
+                                                          "value": {
+                                                            "constantValue": 4
+                                                          }
+                                                        }
+                                                      }
+                                                    }
+                                                  }
+                                                }
+                                              },
+                                              "image2": {
+                                                "functionInvocationValue": {
+                                                  "functionName": "Image.eq",
+                                                  "arguments": {
+                                                    "image1": {
+                                                      "valueReference": "6"
+                                                    },
+                                                    "image2": {
+                                                      "functionInvocationValue": {
+                                                        "functionName": "Image.constant",
+                                                        "arguments": {
+                                                          "value": {
+                                                            "constantValue": 5
+                                                          }
+                                                        }
+                                                      }
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
+                                        },
+                                        "image2": {
+                                          "functionInvocationValue": {
+                                            "functionName": "Image.eq",
+                                            "arguments": {
+                                              "image1": {
+                                                "valueReference": "6"
+                                              },
+                                              "image2": {
+                                                "functionInvocationValue": {
+                                                  "functionName": "Image.constant",
+                                                  "arguments": {
+                                                    "value": {
+                                                      "constantValue": 6
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            "maxPixels": {
+                              "constantValue": 1000000
+                            },
+                            "reducer": {
+                              "functionInvocationValue": {
+                                "functionName": "Reducer.mean",
+                                "arguments": {}
+                              }
+                            },
+                            "scale": {
+                              "constantValue": 10
+                            }
+                          }
+                        }
+                      },
+                      "key": {
+                        "constantValue": "nd"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

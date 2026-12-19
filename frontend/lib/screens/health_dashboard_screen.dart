@@ -1,3 +1,5 @@
+import 'package:flutter/services.dart' show PlatformException;
+import '../services/earth_engine.dart';
 import 'package:flutter/foundation.dart' show kReleaseMode;
 import 'gis_map_screen.dart';
 import 'package:flutter/material.dart';
@@ -53,6 +55,7 @@ class _HealthDashboardScreenState extends State<HealthDashboardScreen> {
       _weatherData = _healthData = _forecastData = null;
     });
     try {
+      if (kReleaseMode) _project = await EarthEngine.project();
       _currentField =
           widget.field ?? (await _storageService.getAllFields()).firstOrNull;
       final field = _currentField;
@@ -90,6 +93,145 @@ class _HealthDashboardScreenState extends State<HealthDashboardScreen> {
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
+  }
+
+  bool _analyzing = false;
+  String? _project;
+  String? _analysisError;
+
+  Future<void> _configure() async {
+    var input = _project ?? '';
+    final key = GlobalKey<FormState>();
+    final selected = await showDialog<String>(
+      context: context,
+      builder:
+          (ctx) => AlertDialog(
+            title: const Text('Earth Engine settings'),
+            content: SingleChildScrollView(
+              child: Form(
+                key: key,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text(
+                      'Use a Google Cloud project registered for Earth Engine. Only its ID is saved here. Analysis sends the field boundary to Google and uses this project’s quota.',
+                    ),
+                    const SizedBox(height: 16),
+                    TextFormField(
+                      initialValue: input,
+                      onChanged: (text) => input = text,
+                      autocorrect: false,
+                      enableSuggestions: false,
+                      decoration: const InputDecoration(
+                        labelText: 'Cloud project ID',
+                        hintText: 'my-farm-project',
+                      ),
+                      validator:
+                          (s) =>
+                              EarthEngine.projectPattern.hasMatch(
+                                    s?.trim() ?? '',
+                                  )
+                                  ? null
+                                  : 'Enter your project ID, not a key.',
+                    ),
+                    const SizedBox(height: 8),
+                    const Text(
+                      'Manage access in your Google Account under Third-party connections.',
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            actions: [
+              if (_project != null)
+                TextButton(
+                  onPressed: () => Navigator.pop(ctx, ''),
+                  child: const Text('Forget project'),
+                ),
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: const Text('Cancel'),
+              ),
+              FilledButton(
+                onPressed: () {
+                  if (key.currentState!.validate())
+                    Navigator.pop(ctx, input.trim());
+                },
+                child: const Text('Save'),
+              ),
+            ],
+          ),
+    );
+    if (selected == null || !mounted) return;
+    final id = selected.isEmpty ? null : selected;
+    await EarthEngine.save(id);
+    if (mounted)
+      setState(() {
+        _project = id;
+        _healthData = null;
+        _analysisError = null;
+      });
+  }
+
+  Future<void> _analyze() async {
+    final project = _project;
+    if (project == null || _analyzing) return;
+    setState(() {
+      _analyzing = true;
+      _healthData = null;
+      _analysisError = null;
+    });
+    try {
+      final data = await EarthEngine.analyze(project, _currentField!.points);
+      if (mounted) setState(() => _healthData = data);
+    } on PlatformException catch (e) {
+      _analysisError =
+          e.code == 'cancel'
+              ? 'Sign-in canceled.'
+              : 'Google authorization failed. Check Play services, the OAuth client and account access.';
+    } on FormatException catch (e) {
+      _analysisError = e.message;
+    } catch (_) {
+      _analysisError =
+          'Could not reach Earth Engine. Check your connection and retry.';
+    } finally {
+      if (mounted) setState(() => _analyzing = false);
+    }
+  }
+
+  Widget _earthControls() {
+    final ndvi = _healthData?['mean_ndvi'] as num?;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        TextButton.icon(
+          onPressed: _analyzing ? null : _configure,
+          icon: const Icon(Icons.settings_outlined),
+          label: Text(_project ?? 'Set up Earth Engine'),
+        ),
+        if (_project != null)
+          FilledButton.icon(
+            onPressed: _analyzing ? null : _analyze,
+            icon: const Icon(Icons.satellite_alt),
+            label: Text(_analyzing ? 'Analyzing…' : 'Analyze with Google'),
+          ),
+        if (_analysisError != null)
+          Text(
+            _analysisError!,
+            style: TextStyle(color: Theme.of(context).colorScheme.error),
+          ),
+        if (ndvi != null) ...[
+          const SizedBox(height: 10),
+          Text(
+            "Mean NDVI ${ndvi.toStringAsFixed(3)} · ${_healthData!['observation_date']}",
+          ),
+          const Text(
+            'Sentinel-2 field average. The color covers the whole boundary. Values below 0.4 are flagged for inspection.',
+          ),
+        ],
+        const SizedBox(height: 12),
+      ],
+    );
   }
 
   double _parseDouble(String rawValue) {
@@ -193,7 +335,7 @@ class _HealthDashboardScreenState extends State<HealthDashboardScreen> {
                             (!kReleaseMode && _healthData == null) ||
                             _forecastData == null)
                           TextButton.icon(
-                            onPressed: _initData,
+                            onPressed: _analyzing ? null : _initData,
                             icon: const Icon(Icons.refresh),
                             label: const Text('Some data unavailable. Retry'),
                           ),
@@ -208,12 +350,13 @@ class _HealthDashboardScreenState extends State<HealthDashboardScreen> {
                         // 2. Field Stress Heatmap
                         Text(
                           kReleaseMode
-                              ? 'Field boundary'
+                              ? 'Satellite insights'
                               : AppLocalizations.of(context)?.fieldStressMap ??
                                   "Field Stress Map",
                           style: AppTheme.textTheme.titleLarge,
                         ),
                         const SizedBox(height: 10),
+                        if (kReleaseMode) _earthControls(),
                         _buildHeatmapPreview(),
                         const SizedBox(height: 30),
 
@@ -335,8 +478,8 @@ class _HealthDashboardScreenState extends State<HealthDashboardScreen> {
 
   Widget _buildHeatmapPreview() {
     final status =
-        kReleaseMode
-            ? 'Satellite analysis unavailable'
+        kReleaseMode && _healthData == null
+            ? 'Field boundary'
             : _healthData?['status'] as String? ??
                 AppLocalizations.of(context)?.pendingAnalysis ??
                 "Pending Analysis";

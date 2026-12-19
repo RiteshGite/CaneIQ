@@ -1,5 +1,9 @@
 package com.example.sugar_ai
 
+import android.content.Intent
+import com.google.android.gms.auth.api.identity.AuthorizationRequest
+import com.google.android.gms.auth.api.identity.Identity
+import com.google.android.gms.common.api.Scope
 import ai.onnxruntime.OnnxTensor
 import ai.onnxruntime.OrtEnvironment
 import ai.onnxruntime.OrtSession
@@ -13,6 +17,49 @@ import java.util.Locale
 import java.util.concurrent.Executors
 
 class MainActivity : FlutterActivity() {
+    private var pending: MethodChannel.Result? = null
+    private val auth by lazy { Identity.getAuthorizationClient(this) }
+    private val settings by lazy { getSharedPreferences("earth", MODE_PRIVATE) }
+
+    private fun finishAuth(token: String?) {
+        val reply = pending ?: return
+        pending = null
+        if (token.isNullOrBlank()) reply.error("auth", "Google authorization failed", null)
+        else reply.success(token)
+    }
+
+    private fun authorize(reply: MethodChannel.Result) {
+        if (pending != null) {
+            reply.error("busy", "Authorization in progress", null)
+            return
+        }
+        pending = reply
+        val request = AuthorizationRequest.builder().setRequestedScopes(
+            listOf(Scope("https://www.googleapis.com/auth/earthengine.readonly"))
+        ).build()
+        auth.authorize(request).addOnSuccessListener { response ->
+            if (response.hasResolution()) {
+                try {
+                    startIntentSenderForResult(response.pendingIntent!!.intentSender, 8143, null, 0, 0, 0)
+                } catch (_: Exception) { finishAuth(null) }
+            } else finishAuth(response.accessToken)
+        }.addOnFailureListener { finishAuth(null) }
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode != 8143) {
+            super.onActivityResult(requestCode, resultCode, data)
+            return
+        }
+        if (resultCode != RESULT_OK || data == null) {
+            pending?.error("cancel", "Canceled", null)
+            pending = null
+            return
+        }
+        try { finishAuth(auth.getAuthorizationResultFromIntent(data).accessToken) }
+        catch (_: Exception) { finishAuth(null) }
+    }
+
     private val worker = Executors.newSingleThreadExecutor()
     private val environment by lazy { OrtEnvironment.getEnvironment() }
     private val labels by lazy { assets.open("leaf-labels.txt").bufferedReader().use { it.readLines() } }
@@ -26,6 +73,18 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(engine: FlutterEngine) {
         super.configureFlutterEngine(engine)
+        MethodChannel(engine.dartExecutor.binaryMessenger, "in.caneiq.android/earth")
+            .setMethodCallHandler { call, reply ->
+                when (call.method) {
+                    "authorize" -> authorize(reply)
+                    "project" -> reply.success(settings.getString("project", null))
+                    "save" -> {
+                        settings.edit().putString("project", call.arguments as? String).apply()
+                        reply.success(null)
+                    }
+                    else -> reply.notImplemented()
+                }
+            }
         MethodChannel(engine.dartExecutor.binaryMessenger, "in.caneiq.android/leaf")
             .setMethodCallHandler { call, result ->
                 val path = call.arguments as? String
