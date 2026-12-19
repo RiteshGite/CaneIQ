@@ -42,8 +42,8 @@ class _DiseaseScannerScreenState extends State<DiseaseScannerScreen>
   Timer? _statusTimer;
 
   final List<String> _statusMessages = [
-    "Uploading leaf image...",
-    "Connecting to AI server...",
+    "Preparing leaf image...",
+    "Checking leaf quality...",
     "AI is analyzing patterns...",
     "Running diagnosis...",
     "Still working, please wait...",

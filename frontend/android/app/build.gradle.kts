@@ -8,6 +8,10 @@ plugins {
 }
 
 
+val releaseCredentials = Properties()
+val releaseFile = file(System.getProperty("user.home") + "/.config/caneiq/key.properties")
+if (releaseFile.exists()) releaseFile.inputStream().use { releaseCredentials.load(it) }
+
 android {
     namespace = "com.example.sugar_ai"
     compileSdk = 36
@@ -23,7 +27,7 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
+
         applicationId = "com.example.sugar_ai"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
@@ -44,12 +48,29 @@ android {
     }
 
 
+    signingConfigs {
+        create("release") {
+            if (releaseFile.exists()) {
+                storeFile = file(releaseCredentials.getProperty("storeFile"))
+                storePassword = releaseCredentials.getProperty("storePassword")
+                keyAlias = releaseCredentials.getProperty("keyAlias")
+                keyPassword = releaseCredentials.getProperty("keyPassword")
+            }
+        }
+    }
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName("release")
+            proguardFiles("proguard-rules.pro")
         }
+    }
+
+}
+
+// Use a separate package for signed builds so debug field data stays intact.
+androidComponents {
+    onVariants(selector().withBuildType("release")) { variant ->
+        variant.applicationId.set("in.caneiq.android")
     }
 }
 
@@ -64,4 +85,8 @@ configurations.all {
         force("androidx.core:core:1.13.1")
         force("androidx.navigationevent:navigationevent-android:1.0.0")
     }
+}
+
+dependencies {
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.23.2")
 }

@@ -2,9 +2,19 @@
 
 # CaneIQ · Sugarcane field monitoring
 
-CaneIQ helps growers map sugarcane fields, check local weather, inspect satellite observations and screen leaf photos. The Android app supports English, Marathi and Hindi. The API runs on your computer, so you can try the app on a virtual phone or a USB-connected Android device.
+CaneIQ helps growers map sugarcane fields, check weather and screen leaf photos. The Android release runs leaf detection on the phone, including offline. Weather, maps and village search need internet access.
 
-[Android app](frontend/README.md) · [API and credentials](backend/README.md) · [ML training](ml/README.md) · [Troubleshooting](#troubleshooting)
+## Install on Android
+
+**[Download CaneIQ.apk](https://github.com/RiteshGite/CaneIQ/releases/latest/download/CaneIQ.apk)** · [Release notes and checksum](https://github.com/RiteshGite/CaneIQ/releases/latest)
+
+<img src="deploy/CaneIQ-QR.png" width="166" alt="Scan to download the latest Android APK">
+
+Open the APK on your Android phone and follow Android’s installation prompts. Only install an APK you trust. You can verify its SHA-256 against the release checksum. Update with the same app installed to retain locally saved fields.
+
+The standalone version includes English, Marathi and Hindi UI, mapping, current weather, four-day forecasts and on-device scanning. Chat and Earth Engine satellite analysis are excluded. The development setup below also supports an optional local Python API.
+
+[Android app](frontend/README.md) · [API and credentials](backend/README.md) · [ML training](ml/README.md) · [Publishing](deploy/README.md) · [Troubleshooting](#troubleshooting)
 
 ## What happens when you use the app
 
@@ -12,18 +22,19 @@ CaneIQ helps growers map sugarcane fields, check local weather, inspect satellit
 | --- | --- |
 | Home | Shows locally saved fields and current weather. Before you save a field, weather uses device GPS. After that, it uses the newest field’s center. |
 | Field Mapping | Find a village or paste latitude and longitude, choose satellite or street view, mark at least three corners and save a named boundary. |
-| Insights | Combines weather with the field’s average vegetation index (NDVI) from Sentinel-2. The overlay represents one field-wide status. |
+| Insights | Shows the field boundary and weather. Development builds with Earth Engine can also show a field-wide vegetation index (NDVI). |
 | Forecast | Shows four days of forecast data and weather-based risk alerts. These alerts are screening rules, not confirmed diagnoses. |
-| Image Help | Sends a photo to the local API for a quality check and six-class EfficientNet-B1 inference. Uncertain predictions offer a retry and general preventive guidance. |
-| Ask to AI | Uses the saved field and a Gemini API key to answer sugarcane questions. |
+| Image Help | Screens photos on Android using six-class EfficientNet-B1. Debug builds use the local API. Uncertain predictions offer a retry and general preventive guidance. |
+| Ask to AI (local development only) | Uses the saved field and a Gemini API key to answer sugarcane questions. |
 
 ## How the components fit together
 
 ```mermaid
 flowchart LR
     A[Flutter app] <-->|Field boundaries| H[(Hive on device)]
-    A -->|USB or emulator via ADB| B[FastAPI on port 8000]
-    A --> C[Map tiles, place search and forecast]
+    A -->|Android release| K[On-device ONNX model]
+    A -->|Development via ADB| B[FastAPI on port 8000]
+    A --> C[Map tiles, place search and weather]
     B --> D[Open-Meteo]
     B --> E[Google Earth Engine]
     B --> F[Gemini]
@@ -40,6 +51,8 @@ flowchart LR
 **Model compatibility.** The app works with the included six-class checkpoint. The imported research pipeline trains an eleven-class model with different preprocessing and a different classifier. Both files have the same name. Keep them in their respective folders. [Read the handoff notes](ml/README.md#model-compatibility) before switching models.
 
 ## Quick start
+
+These steps are for developers. For phone installation use the APK above.
 
 Tested on Fedora with Flutter 3.41.2, Dart 3.11, Python 3.12, JDK 17 and the Android SDK. Install Android Studio, Flutter and Android SDK Platform 36 with Platform Tools. Use `flutter doctor -v` to check the Android toolchain. The first build may download the NDK, CMake and additional SDK components.
 
@@ -113,4 +126,4 @@ Replace `PHONE_SERIAL` with the phone ID from `adb devices`. Flutter builds for 
 
 ## Data and limitations
 
-Boundaries are stored on the device. Uninstalling the app or clearing its data may remove them. Weather, satellite queries, map tiles and chat use external services. Photos sent to the local diagnosis endpoint are processed by PyTorch. The training dataset and private credentials are excluded from Git. The local debug setup is intended for development. Validate field conditions before acting on model predictions.
+Boundaries are stored on the device. Uninstalling the app or clearing its data may remove them. The release processes leaf images locally. Weather coordinates and place searches are sent to [Open-Meteo](https://open-meteo.com/) and map tiles are fetched from imagery providers. The free weather service is for non-commercial use. In development, photos go to your local PyTorch API and optional satellite and chat integrations use external services. The training dataset and private credentials are excluded from Git. The local debug setup is intended for development. Validate field conditions before acting on model predictions.

@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart' show kReleaseMode;
+import 'package:flutter/services.dart' show MethodChannel;
 import 'dart:convert';
 import 'dart:async';
 import 'package:http/http.dart' as http;
@@ -14,11 +16,23 @@ class _CacheItem {
 }
 
 class HealthApiService {
-  // Hosted backend API URL
-  static const String baseUrl = 'http://localhost:8000/api/v1'; // mobile
-  // 'http://10.0.2.2:8000/api/v1'; // cloudfare-production // emulator
-  // 'https://farmiq-backend-3nqc.onrender.com/api/v1'; // Production
-  // 'http://10.0.2.2:8000/api/v1'; // Local Dev (Emulator)
+  static const baseUrl = 'http://localhost:8000/api/v1';
+
+  static Map<String, dynamic> formatWeather(Map<String, dynamic> current) {
+    final moisture = current['soil_moisture_0_to_7cm'] as num?;
+    if (current['temperature_2m'] == null ||
+        current['relative_humidity_2m'] == null) {
+      throw const FormatException('Incomplete current weather');
+    }
+    return {
+      'temperature': "${current['temperature_2m']}°C",
+      'humidity': "${current['relative_humidity_2m']}%",
+      'cloud_cover': "${current['cloud_cover'] ?? '--'}%",
+      'wind_speed': "${current['wind_speed_10m'] ?? '--'} km/h",
+      'soil_moisture':
+          moisture == null ? 'N/A' : '${(moisture * 100).round()}%',
+    };
+  }
 
   static final Map<String, _CacheItem> _apiCache = {};
 
@@ -39,11 +53,22 @@ class HealthApiService {
 
     try {
       final response = await http
-          .get(Uri.parse('$baseUrl/current-weather?lat=$lat&lon=$lon'))
+          .get(
+            kReleaseMode
+                ? Uri.https('api.open-meteo.com', '/v1/forecast', {
+                  'latitude': lat.toString(),
+                  'longitude': lon.toString(),
+                  'current':
+                      'temperature_2m,relative_humidity_2m,cloud_cover,wind_speed_10m,soil_moisture_0_to_7cm',
+                  'timezone': 'auto',
+                })
+                : Uri.parse('$baseUrl/current-weather?lat=$lat&lon=$lon'),
+          )
           .timeout(const Duration(seconds: 15));
 
       if (response.statusCode == 200) {
-        final data = jsonDecode(response.body);
+        final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+        final data = kReleaseMode ? formatWeather(decoded['current']) : decoded;
         _apiCache[cacheKey] = _CacheItem(data: data, timestamp: DateTime.now());
         return data;
       } else {
@@ -172,6 +197,15 @@ class HealthApiService {
   /// Send Captured Leaf Image for ML Diagnosis (Multipart)
   Future<Map<String, dynamic>> diagnoseImage(String imagePath) async {
     try {
+      if (kReleaseMode) {
+        const scanner = MethodChannel('in.caneiq.android/leaf');
+        final result = await scanner.invokeMapMethod<String, dynamic>(
+          'scan',
+          imagePath,
+        );
+        if (result == null) throw Exception('No scan result');
+        return result;
+      }
       var request = http.MultipartRequest(
         'POST',
         Uri.parse('$baseUrl/diagnose'),

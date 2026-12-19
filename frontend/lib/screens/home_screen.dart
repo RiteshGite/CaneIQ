@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kReleaseMode;
 import 'package:latlong2/latlong.dart' show LatLng;
 import '../services/farm_location.dart';
 import 'package:flutter/material.dart';
@@ -33,7 +34,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   final List<Widget> _screens = [
     const _HomeDashboard(), // New Dashboard Tab
     const HealthDashboardScreen(), // Insights
-    const AskAiScreen(), // Ask to AI
+    if (!kReleaseMode) const AskAiScreen(), // Ask to AI
     const WeatherForecastScreen(), // Weather Forecast
     const DiseaseScannerScreen(), // Image Help moved to Profile position
   ];
@@ -83,11 +84,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               activeIcon: Icon(Icons.analytics),
               label: AppLocalizations.of(context)?.insights ?? 'Insights',
             ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.chat_bubble_outline),
-              activeIcon: Icon(Icons.chat_bubble),
-              label: AppLocalizations.of(context)?.askToAI ?? 'Ask to AI',
-            ),
+            if (!kReleaseMode)
+              BottomNavigationBarItem(
+                icon: Icon(Icons.chat_bubble_outline),
+                activeIcon: Icon(Icons.chat_bubble),
+                label: AppLocalizations.of(context)?.askToAI ?? 'Ask to AI',
+              ),
             BottomNavigationBarItem(
               icon: Icon(Icons.cloud_outlined),
               activeIcon: Icon(Icons.cloud),
@@ -142,7 +144,7 @@ class _HomeDashboardState extends State<_HomeDashboard> {
       _savedFields = fields;
       _currentWeather = _healthData = _soilData = null;
       _weatherLoading = true;
-      _isFetchingAlerts = fields.isNotEmpty;
+      _isFetchingAlerts = fields.isNotEmpty && !kReleaseMode;
     });
     final location = await weatherLocation(
       fields,
@@ -161,7 +163,8 @@ class _HomeDashboardState extends State<_HomeDashboard> {
       location.latitude,
       location.longitude,
     );
-    if (fields.isNotEmpty) _fetchFieldAlerts(fields.first, request);
+    if (!kReleaseMode && fields.isNotEmpty)
+      _fetchFieldAlerts(fields.first, request);
     try {
       final data = await weather;
       if (mounted && request == _request)
@@ -481,7 +484,7 @@ class _HomeDashboardState extends State<_HomeDashboard> {
 
                                 if (_savedFields.isEmpty) {
                                   return const Text(
-                                    'Add a field to see satellite insights and alerts.',
+                                    'Add a field to see local weather and insights.',
                                   );
                                 }
                                 for (final field in _savedFields) {
@@ -548,7 +551,11 @@ class _HomeDashboardState extends State<_HomeDashboard> {
                       ),
                       const SizedBox(height: 15),
 
-                      if (_isFetchingAlerts)
+                      if (kReleaseMode)
+                        const Text(
+                          'See Forecast for weather alerts. Satellite analysis is unavailable in this build.',
+                        )
+                      else if (_isFetchingAlerts)
                         const Center(
                           child: Padding(
                             padding: EdgeInsets.all(20.0),
@@ -872,7 +879,7 @@ class _HomeDashboardState extends State<_HomeDashboard> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    _weatherSource,
+                    "$_weatherSource · Open-Meteo",
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                   Row(

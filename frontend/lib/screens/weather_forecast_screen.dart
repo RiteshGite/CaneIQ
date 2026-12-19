@@ -128,8 +128,13 @@ class _WeatherForecastScreenState extends State<WeatherForecastScreen> {
                     horizontal: 16.0,
                     vertical: 8.0,
                   ).copyWith(bottom: 100),
-                  itemCount: _displayData.length, // 4 days forecast
+                  itemCount: _displayData.length + 1, // 4 days forecast
                   itemBuilder: (context, index) {
+                    if (index == _displayData.length)
+                      return const Text(
+                        "Weather data by Open-Meteo",
+                        textAlign: TextAlign.center,
+                      );
                     final data = _displayData[index];
                     final formattedDate = DateFormat(
                       'd MMMM',

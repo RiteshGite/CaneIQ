@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kReleaseMode;
 import 'gis_map_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:sugar_ai/theme/app_theme.dart';
@@ -74,10 +75,11 @@ class _HealthDashboardScreenState extends State<HealthDashboardScreen> {
           _apiService.getCurrentWeather(center.latitude, center.longitude),
           (data) => _weatherData = data,
         ),
-        load(
-          _apiService.analyzeHealth(field.points),
-          (data) => _healthData = data,
-        ),
+        if (!kReleaseMode)
+          load(
+            _apiService.analyzeHealth(field.points),
+            (data) => _healthData = data,
+          ),
         load(
           _apiService.getWeatherForecast(center.latitude, center.longitude),
           (data) => _forecastData = data,
@@ -188,7 +190,7 @@ class _HealthDashboardScreenState extends State<HealthDashboardScreen> {
                         const SizedBox(height: 20),
 
                         if (_weatherData == null ||
-                            _healthData == null ||
+                            (!kReleaseMode && _healthData == null) ||
                             _forecastData == null)
                           TextButton.icon(
                             onPressed: _initData,
@@ -197,12 +199,18 @@ class _HealthDashboardScreenState extends State<HealthDashboardScreen> {
                           ),
                         // 1. Weather Card
                         _buildWeatherCard(),
+                        const Text(
+                          "Weather data by Open-Meteo",
+                          style: TextStyle(fontSize: 12),
+                        ),
                         const SizedBox(height: 20),
 
                         // 2. Field Stress Heatmap
                         Text(
-                          AppLocalizations.of(context)?.fieldStressMap ??
-                              "Field Stress Map",
+                          kReleaseMode
+                              ? 'Field boundary'
+                              : AppLocalizations.of(context)?.fieldStressMap ??
+                                  "Field Stress Map",
                           style: AppTheme.textTheme.titleLarge,
                         ),
                         const SizedBox(height: 10),
@@ -327,9 +335,11 @@ class _HealthDashboardScreenState extends State<HealthDashboardScreen> {
 
   Widget _buildHeatmapPreview() {
     final status =
-        _healthData?['status'] as String? ??
-        AppLocalizations.of(context)?.pendingAnalysis ??
-        "Pending Analysis";
+        kReleaseMode
+            ? 'Satellite analysis unavailable'
+            : _healthData?['status'] as String? ??
+                AppLocalizations.of(context)?.pendingAnalysis ??
+                "Pending Analysis";
     final isStressed =
         status.toLowerCase().contains("stress") ||
         status.toLowerCase().contains("unhealthy") ||

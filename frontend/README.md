@@ -2,7 +2,7 @@
 
 [Project setup](../README.md) · [API](../backend/README.md) · [ML pipeline](../ml/README.md)
 
-Flutter renders the dashboard, map, camera and forecast. Riverpod manages app state, Hive persists named boundaries on the device and the HTTP service talks to FastAPI. The Android application ID is `com.example.sugar_ai`.
+Flutter renders the dashboard, map, camera and forecast. Riverpod manages app state, Hive persists named boundaries on the device and the HTTP service talks to FastAPI. The debug application ID is `com.example.sugar_ai`. [Signed releases](../deploy/README.md) use `in.caneiq.android` with on-device ONNX inference and direct weather requests.
 
 ## Run from Android Studio
 
@@ -16,7 +16,7 @@ flutter pub get
 flutter run -d DEVICE_ID
 ```
 
-You can also select the same device and press Run in Android Studio after forwarding the port. The app uses `http://localhost:8000/api/v1`. ADB reverse connects that address on Android to the API on the host. Reapply it when reconnecting. If `adb` is missing from the shell, add your SDK’s `platform-tools` directory to PATH.
+You can also select the same device and press Run in Android Studio after forwarding the port. The debug app uses `http://localhost:8000/api/v1`. ADB reverse connects that address on Android to the API on the host. Reapply it when reconnecting. If `adb` is missing from the shell, add your SDK’s `platform-tools` directory to PATH.
 
 ## Emulator shortcut on Linux
 
