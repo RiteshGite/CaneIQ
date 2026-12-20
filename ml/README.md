@@ -4,6 +4,12 @@
 
 This folder contains the eleven-class EfficientNet-B1 research pipeline imported from [RiteshGite/sugar-disesaseDetection-ml at 0b7baba](https://github.com/RiteshGite/sugar-disesaseDetection-ml/tree/0b7baba156f7861793a8392cdc3bf11588758fb6). It is a source snapshot. The original repository remains separate.
 
+## Models in the installed app
+
+- **Image Help** runs an ONNX export of the six-class backend model. Its [label file](../frontend/android/app/src/release/assets/leaf-labels.txt) lists Deficiencies, Healthy, Mawa, Pest infestation, Rust and Smut in output order. Below 65% confidence the app shows a warning. See [how to scan a leaf](../farmer.md#5-scan-a-leaf) and [how to export the classifier](../deploy/README.md#updating-the-classifier).
+- **Ask AI** downloads a separate Qwen3-0.6B language model. It uses [field summaries](../frontend/lib/services/farm_chat.dart) and recent conversation. Leaf photographs and classifier predictions are outside its input. Changing starter questions requires no model training.
+- **Insights** calculates a field average from satellite images through Earth Engine. The [farmer guide](../farmer.md#8-read-satellite-results) explains why the observation date matters.
+
 ## Setup and data
 
 Run from `ml/`. Use a separate environment so experiments do not change the API dependencies.

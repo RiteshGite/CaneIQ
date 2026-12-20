@@ -46,7 +46,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not generate an answer. Try a shorter question or restart the app.';
 
   @override
-  String get chatThinking => 'Generating on this phone…';
+  String get chatThinking => 'Preparing your answer…';
 
   @override
   String get chatCaution =>
@@ -59,7 +59,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatIrrigation => 'Which field has the lowest soil moisture?';
 
   @override
-  String get chatCheck => 'What should I check before watering?';
+  String get chatCheck => 'How can I check soil moisture by hand?';
+
+  @override
+  String get chatMoistureQuestion =>
+      'How much moisture is in this field’s soil?';
+
+  @override
+  String get chatForecastQuestion => 'Which day looks hottest in the forecast?';
+
+  @override
+  String get chatNdviQuestion => 'What does my last NDVI reading mean?';
+
+  @override
+  String get chatLeavesQuestion =>
+      'Why are my sugarcane leaves turning yellow?';
+
+  @override
+  String get chatPestsQuestion => 'Where should I look for pests on sugarcane?';
+
+  @override
+  String get chatRainQuestion => 'What should I check after heavy rain?';
+
+  @override
+  String get chatMulchQuestion => 'How does mulch help sugarcane?';
 
   @override
   String get chatMoisture => 'Soil moisture · 7–28 cm';

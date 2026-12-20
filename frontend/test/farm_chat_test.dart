@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,11 +17,12 @@ FarmReading farm(String name, num? moisture) => FarmReading(
 );
 
 class Demo extends FarmChat {
+  Demo([this.fields]);
+  final List<FarmReading>? fields;
+
   @override
-  Future<List<FarmReading>> load({String? selected}) async => [
-    farm('East', 0.33),
-    farm('West', 0.16),
-  ];
+  Future<List<FarmReading>> load({String? selected}) async =>
+      fields ?? [farm('East', 0.33), farm('West', 0.16)];
 }
 
 void main() {
@@ -81,8 +84,9 @@ void main() {
   const channel = MethodChannel('in.caneiq.android/chat');
   Future<void> mount(
     WidgetTester tester,
-    Future<Object?> Function(MethodCall) handler,
-  ) async {
+    Future<Object?> Function(MethodCall) handler, {
+    List<FarmReading>? fields,
+  }) async {
     final messenger = tester.binding.defaultBinaryMessenger;
     messenger.setMockMethodCallHandler(channel, handler);
     addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
@@ -90,11 +94,59 @@ void main() {
       MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: AskAiScreen(source: Demo()),
+        home: AskAiScreen(source: Demo(fields)),
       ),
     );
     await tester.pumpAndSettle();
   }
+
+  testWidgets('five general questions are available without field data', (
+    tester,
+  ) async {
+    await mount(tester, (call) async => 'ready', fields: []);
+    expect(find.byType(OutlinedButton), findsNWidgets(5));
+    expect(find.text('How can I check soil moisture by hand?'), findsOneWidget);
+    expect(
+      find.text('Which field has the lowest soil moisture?'),
+      findsNothing,
+    );
+    expect(find.text('What does my last NDVI reading mean?'), findsNothing);
+  });
+
+  testWidgets('one field has no comparison question', (tester) async {
+    await mount(tester, (call) async => 'ready', fields: [farm('East', 0.3)]);
+    expect(find.byType(OutlinedButton), findsNWidgets(8));
+    expect(
+      find.text('Which field has the lowest soil moisture?'),
+      findsNothing,
+    );
+  });
+
+  testWidgets('tapping a field question shows progress until the first word', (
+    tester,
+  ) async {
+    final pending = Completer<void>();
+    const question = 'How much moisture is in this field’s soil?';
+    String? sent;
+    await mount(tester, (call) async {
+      if (call.method == 'status') return 'ready';
+      if (call.method == 'ask') {
+        sent = call.arguments['question'] as String;
+        await pending.future;
+        throw PlatformException(code: 'cancelled');
+      }
+      return null;
+    });
+    expect(find.byType(OutlinedButton), findsNWidgets(9));
+    await tester.tap(find.text(question));
+    await tester.pump();
+    expect(sent, question);
+    expect(find.text('Preparing your answer…'), findsOneWidget);
+    pending.complete();
+    await tester.pumpAndSettle();
+    expect(find.text('Preparing your answer…'), findsNothing);
+    expect(find.byType(OutlinedButton), findsNWidgets(9));
+  });
 
   testWidgets('download needs a tap, supports resume and reports failure', (
     tester,

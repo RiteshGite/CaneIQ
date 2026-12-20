@@ -169,7 +169,7 @@ abstract class AppLocalizations {
   /// No description provided for @chatThinking.
   ///
   /// In en, this message translates to:
-  /// **'Generating on this phone…'**
+  /// **'Preparing your answer…'**
   String get chatThinking;
 
   /// No description provided for @chatCaution.
@@ -193,8 +193,50 @@ abstract class AppLocalizations {
   /// No description provided for @chatCheck.
   ///
   /// In en, this message translates to:
-  /// **'What should I check before watering?'**
+  /// **'How can I check soil moisture by hand?'**
   String get chatCheck;
+
+  /// No description provided for @chatMoistureQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'How much moisture is in this field’s soil?'**
+  String get chatMoistureQuestion;
+
+  /// No description provided for @chatForecastQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Which day looks hottest in the forecast?'**
+  String get chatForecastQuestion;
+
+  /// No description provided for @chatNdviQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'What does my last NDVI reading mean?'**
+  String get chatNdviQuestion;
+
+  /// No description provided for @chatLeavesQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Why are my sugarcane leaves turning yellow?'**
+  String get chatLeavesQuestion;
+
+  /// No description provided for @chatPestsQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Where should I look for pests on sugarcane?'**
+  String get chatPestsQuestion;
+
+  /// No description provided for @chatRainQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'What should I check after heavy rain?'**
+  String get chatRainQuestion;
+
+  /// No description provided for @chatMulchQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'How does mulch help sugarcane?'**
+  String get chatMulchQuestion;
 
   /// No description provided for @chatMoisture.
   ///

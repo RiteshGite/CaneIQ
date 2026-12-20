@@ -1,5 +1,16 @@
 # Android distribution
 
+Share the [latest APK](https://github.com/RiteshGite/CaneIQ/releases/latest/download/CaneIQ.apk) and [farmer guide](../farmer.md) together. Keep `farmer.md` at the repository root on `main`. The About screen opens that public page.
+
+## Check before sharing
+
+- Install over the previous signed version. Check the version under **Home → ⓘ** and open **Farmer guide (English)**. Confirm that saved fields remain available.
+- Verify weather and irrigation for the named field. Switch fields, check Forecast and return to a saved satellite observation. Follow the [Google setup steps](../farmer.md#7-set-up-google-earth-engine) with an approved account. While OAuth is in testing, adding a project member and adding an app test user are separate steps.
+- With chat ready, verify five general questions without fields and up to nine with readings. Check a tap sends one question, the waiting text disappears when the answer starts, and **Clear chat** brings suggestions back.
+- Test a gallery scan in airplane mode. Reconnect before refreshing weather or satellite data. Use a disposable test field to check deletion and cancellation.
+
+## Release architecture
+
 The public release runs the six-class classifier with ONNX Runtime on Android. Weather and forecasts use Open-Meteo directly. Maps and place search use internet data. The app needs no developer laptop, Hugging Face Space, FastAPI deployment, API key or USB connection. Satellite analysis uses Google authorization on Android. Android chat uses LiteRT-LM on arm64 and x86_64. The optional model downloads separately. Verify pause, resume, a streamed response, field switching and removal on a 64-bit device before demonstrations.
 
 Register an Android OAuth client for `in.caneiq.android` with the release certificate SHA-1 reported by apksigner. Configure the Google Auth consent screen, the `https://www.googleapis.com/auth/earthengine.readonly` scope and any test users. See [Android authorization](https://developer.android.com/identity/authorization). The user supplies an Earth Engine project ID. The release calls [projects.value.compute](https://developers.google.com/earth-engine/reference/rest/v1/projects.value/compute) directly. Regenerate the query template offline with `backend/venv/bin/python deploy/earth_expression.py` from the project root. Test sign-in, cancellation, a field query and forgetting the project on a Play services device.

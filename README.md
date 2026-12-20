@@ -2,7 +2,9 @@
 
 # CaneIQ · Sugarcane field monitoring
 
-CaneIQ helps growers map sugarcane fields, check weather and screen leaf photos. The Android release runs leaf detection on the phone, including offline. Weather, maps and village search need internet access.
+CaneIQ helps growers map sugarcane fields, check weather, screen leaf photos and ask questions about their crop. The Android release runs leaf detection on the phone, including offline. Weather, maps and village search need internet access.
+
+**[Farmer guide in simple English](farmer.md)** · [Save a field](farmer.md#2-save-your-first-field) · [Ask AI](farmer.md#6-ask-ai) · [Register and sign in to Earth Engine](farmer.md#7-set-up-google-earth-engine)
 
 ## Install on Android
 
@@ -11,6 +13,8 @@ CaneIQ helps growers map sugarcane fields, check weather and screen leaf photos.
 <img src="deploy/CaneIQ-QR.png" width="166" alt="Scan to download the latest Android APK">
 
 Open the APK on your Android phone and follow Android’s installation prompts. Only install an APK you trust. You can verify its SHA-256 against the release checksum. Update with the same app installed to retain locally saved fields.
+
+On your phone, tap **Home → ⓘ → Farmer guide (English)** to open the instructions online. The About screen also shows your installed version. Start with **My Fields → Add New Field**. Google sign-in is only needed for satellite analysis.
 
 The standalone version includes English, Marathi and Hindi UI, mapping, per-field irrigation estimates, current weather, four-day forecasts and on-device scanning. Earth Engine analysis and local Qwen chat are optional. The development setup below also supports an optional local Python API.
 
@@ -27,11 +31,13 @@ The standalone version includes English, Marathi and Hindi UI, mapping, per-fiel
 | Insights | Shows the field boundary and weather. Tap Set up Earth Engine to enable a field-wide vegetation index (NDVI) on Android. |
 | Forecast | Shows four days of forecast data and weather-based risk alerts. These alerts are screening rules, not confirmed diagnoses. |
 | Image Help | Screens photos on Android using six-class EfficientNet-B1. Debug builds use the local API. Uncertain predictions offer a retry and general preventive guidance. |
-| Ask AI | Ask about your sugarcane using a small language model on supported Android phones. |
+| Ask AI | Tap a suggested question or type your own. The phone uses the selected field, available readings and recent chat to answer. |
 
 The irrigation card uses screening thresholds for volumetric water content. Critical means below 20%, Monitor means 20–30%, and Adequate means above 30%. Unavailable means no valid estimate. These estimates do not measure actual irrigation or account for soil type. Check the soil before watering.
 
 ## Ask AI on Android
+
+Five starter questions cover soil checks, yellow leaves, pests, heavy rain and mulch. Up to four more appear when readings support them. These cover soil moisture, a comparison between fields, the hottest forecast day and the last NDVI reading. Tap a question to send it. **Preparing your answer…** appears until the first words arrive. Use **⋮ → Clear chat** to show suggestions again.
 
 1. Open **Ask AI** on a supported 64-bit Android device. Allow about 800 MB free for the model and its working cache. Tap **Download** on Wi-Fi and keep this screen open. The app downloads a pinned [Qwen3-0.6B model](https://huggingface.co/litert-community/Qwen3-0.6B/tree/8d42ab5f1db14cad987fac57aeb17d070f9e180d) (Apache 2.0, 343 MB) from Hugging Face and verifies its SHA-256. You can pause and resume, or remove the model from the chat menu.
 2. Select a field and expand **Field readings**. CaneIQ gathers current weather, modeled soil moisture at two depths, irrigation status and any saved NDVI with its observation date. The four-day forecast applies to the selected field. Other field summaries fit within a limited prompt, so select a specific field for detail. Leaf photos and scan results are separate from chat.
@@ -39,6 +45,8 @@ The irrigation card uses screening thresholds for volumetric water content. Crit
 4. Chat works offline after setup. Online weather uses the same field centers and 30-minute cache as Home. Refresh to reload readings. Missing observations stay unavailable. Never rely solely on generated advice for irrigation or chemical treatment. Compare the answer with the displayed readings and ask a local agronomist.
 
 ## Satellite insights on Android
+
+The [step-by-step registration and sign-in guide](farmer.md#7-set-up-google-earth-engine) covers new projects, shared projects, Google permissions and test accounts. Registration requirements vary by use. Check [Google’s eligibility and billing guidance](https://developers.google.com/earth-engine/guides/access) before choosing a plan.
 
 1. Save a field, then open **Insights**. When you have several fields, tap the selected field on Home or Insights to switch. The selection applies to Home, Insights and Forecast and survives an app restart. Saving a new field selects it.
 2. In **Satellite insights → Set up Earth Engine**, enter the ID of a [registered Earth Engine project](https://developers.google.com/earth-engine/guides/access) with the API enabled. Use an account that can compute values and use services on that project.
@@ -68,6 +76,7 @@ flowchart LR
 | [frontend/](frontend/) | Flutter screens, local storage, translations, Android build and tests |
 | [backend/](backend/) | FastAPI routes, weather and satellite services, leaf inference and the app checkpoint |
 | [ml/](ml/) | Dataset preparation, exploratory analysis, training, evaluation and sample images |
+| [deploy/](deploy/) | Signing, model export, APK verification and release instructions |
 
 **Model compatibility.** The app works with the included six-class checkpoint. The imported research pipeline trains an eleven-class model with different preprocessing and a different classifier. Both files have the same name. Keep them in their respective folders. [Read the handoff notes](ml/README.md#model-compatibility) before switching models.
 
@@ -140,7 +149,7 @@ Replace `PHONE_SERIAL` with the phone ID from `adb devices`. Flutter builds for 
 | --- | --- |
 | Phone cannot reach the API | Confirm the API is running and check `adb -d reverse --list`. Use `-e` for an emulator. |
 | Wrong location or weather | Check the device’s simulated GPS and which field is selected. |
-| Insights has no analysis | Save a field first. Verify Earth Engine access, the polygon and the backend logs. |
+| Insights has no analysis | Save a field first. In the APK, check [Google access](farmer.md#check-access), the project ID and field outline. For a debug build, check the local API logs. |
 | Build is slow or the emulator stops | Use one AVD. Close it before the first build on a low-memory laptop, or use a USB phone. |
 | Chat unavailable | Use a 64-bit Android device and check available storage. Resume a partial download or remove the model and download it again. |
 | Stale dependencies | Run `flutter pub get` from `frontend/` and rebuild without `--skip-build`. |

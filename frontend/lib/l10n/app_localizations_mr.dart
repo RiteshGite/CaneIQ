@@ -45,7 +45,7 @@ class AppLocalizationsMr extends AppLocalizations {
       'उत्तर मिळाले नाही. लहान प्रश्न विचारा किंवा अ‍ॅप पुन्हा उघडा.';
 
   @override
-  String get chatThinking => 'फोनवर उत्तर तयार होत आहे…';
+  String get chatThinking => 'तुमचे उत्तर तयार होत आहे…';
 
   @override
   String get chatCaution =>
@@ -58,7 +58,28 @@ class AppLocalizationsMr extends AppLocalizations {
   String get chatIrrigation => 'कोणत्या शेतात जमिनीतील ओलावा सर्वात कमी आहे?';
 
   @override
-  String get chatCheck => 'पाणी देण्यापूर्वी काय तपासावे?';
+  String get chatCheck => 'मातीतील ओलावा हाताने कसा तपासू?';
+
+  @override
+  String get chatMoistureQuestion => 'या शेताच्या मातीत किती ओलावा आहे?';
+
+  @override
+  String get chatForecastQuestion => 'अंदाजानुसार कोणता दिवस सर्वात उष्ण असेल?';
+
+  @override
+  String get chatNdviQuestion => 'माझ्या मागील NDVI नोंदीचा अर्थ काय आहे?';
+
+  @override
+  String get chatLeavesQuestion => 'माझ्या उसाची पाने पिवळी का पडत आहेत?';
+
+  @override
+  String get chatPestsQuestion => 'उसाच्या रोपावर कीड कुठे पाहावी?';
+
+  @override
+  String get chatRainQuestion => 'मुसळधार पावसानंतर शेतात काय तपासावे?';
+
+  @override
+  String get chatMulchQuestion => 'उसाला पाचटाचे आच्छादन कसे उपयोगी पडते?';
 
   @override
   String get chatMoisture => 'जमिनीतील ओलावा · 7–28 सेमी';

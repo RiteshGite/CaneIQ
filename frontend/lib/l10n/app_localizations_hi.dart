@@ -44,7 +44,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get chatError => 'जवाब नहीं मिला। छोटा सवाल पूछें या ऐप फिर खोलें।';
 
   @override
-  String get chatThinking => 'फ़ोन पर जवाब बन रहा है…';
+  String get chatThinking => 'आपका जवाब तैयार हो रहा है…';
 
   @override
   String get chatCaution =>
@@ -57,7 +57,30 @@ class AppLocalizationsHi extends AppLocalizations {
   String get chatIrrigation => 'किस खेत में मिट्टी की नमी सबसे कम है?';
 
   @override
-  String get chatCheck => 'सिंचाई से पहले क्या जाँचें?';
+  String get chatCheck => 'मिट्टी की नमी हाथ से कैसे जाँचूँ?';
+
+  @override
+  String get chatMoistureQuestion => 'इस खेत की मिट्टी में कितनी नमी है?';
+
+  @override
+  String get chatForecastQuestion =>
+      'पूर्वानुमान के अनुसार किस दिन सबसे ज़्यादा गर्मी होगी?';
+
+  @override
+  String get chatNdviQuestion => 'मेरी पिछली NDVI रीडिंग का क्या मतलब है?';
+
+  @override
+  String get chatLeavesQuestion =>
+      'मेरे गन्ने की पत्तियाँ पीली क्यों हो रही हैं?';
+
+  @override
+  String get chatPestsQuestion => 'गन्ने के पौधे पर कीड़े कहाँ जाँचूँ?';
+
+  @override
+  String get chatRainQuestion => 'तेज़ बारिश के बाद खेत में क्या जाँचूँ?';
+
+  @override
+  String get chatMulchQuestion => 'गन्ने में मल्चिंग से क्या फ़ायदा होता है?';
 
   @override
   String get chatMoisture => 'मिट्टी की नमी · 7–28 सेमी';

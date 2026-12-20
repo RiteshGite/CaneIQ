@@ -110,7 +110,7 @@ class _AskAiScreenState extends State<AskAiScreen> {
         input.clear();
       }
     });
-    _bottom();
+    if (ask) _bottom();
     try {
       await channel.invokeMethod<void>(
         action,
@@ -146,7 +146,7 @@ class _AskAiScreenState extends State<AskAiScreen> {
         });
       }
     }
-    _bottom();
+    if (ask && turns.isNotEmpty) _bottom();
   }
 
   Widget _bubble(String text, {bool user = false}) => Align(
@@ -259,15 +259,36 @@ class _AskAiScreenState extends State<AskAiScreen> {
         Text(loc.chatTitle, style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: 12),
         for (final example in [
+          if (readings.firstOrNull?.moisture != null) loc.chatMoistureQuestion,
+          if (FarmChat.lowest(readings) != null) loc.chatIrrigation,
+          if (readings.firstOrNull?.forecast.isNotEmpty == true)
+            loc.chatForecastQuestion,
+          if (readings.firstOrNull?.satellite?['mean_ndvi'] is num)
+            loc.chatNdviQuestion,
           loc.chatCheck,
-          if (readings.any((r) => r.moisture != null)) loc.chatIrrigation,
+          loc.chatLeavesQuestion,
+          loc.chatPestsQuestion,
+          loc.chatRainQuestion,
+          loc.chatMulchQuestion,
         ])
           OutlinedButton(
+            style: OutlinedButton.styleFrom(
+              tapTargetSize: MaterialTapTargetSize.padded,
+              alignment: Alignment.centerLeft,
+              minimumSize: const Size.fromHeight(48),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            ),
             onPressed: () {
               input.text = example;
               _run('ask');
             },
-            child: Text(example),
+            child: Row(
+              children: [
+                Expanded(child: Text(example)),
+                const SizedBox(width: 8),
+                const Icon(Icons.arrow_forward, size: 18),
+              ],
+            ),
           ),
       ],
       for (final turn in turns) ...[
@@ -276,7 +297,19 @@ class _AskAiScreenState extends State<AskAiScreen> {
       ],
       if (pending != null) ...[
         _bubble(pending!, user: true),
-        if (response.isNotEmpty) _bubble(response) else Text(loc.chatThinking),
+        if (response.isNotEmpty)
+          _bubble(response)
+        else
+          Row(
+            children: [
+              const SizedBox.square(
+                dimension: 16,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
+              const SizedBox(width: 10),
+              Expanded(child: Text(loc.chatThinking)),
+            ],
+          ),
       ],
     ],
   );

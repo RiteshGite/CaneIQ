@@ -2,6 +2,8 @@
 
 [Project setup](../README.md) · [API](../backend/README.md) · [ML pipeline](../ml/README.md)
 
+Installing on a phone? Start with the [farmer guide](../farmer.md). In the app, **Home → ⓘ → Farmer guide (English)** opens the same page online. The About screen reads the version and build number from the installed package.
+
 Flutter renders the dashboard, map, camera and forecast. Riverpod manages app state, Hive persists named boundaries on the device and the HTTP service talks to FastAPI. The debug application ID is `com.example.sugar_ai`. [Signed releases](../deploy/README.md) use `in.caneiq.android` with on-device ONNX inference and direct weather requests.
 
 ## Run from Android Studio
@@ -30,10 +32,19 @@ The Pixel_8a shortcut applies the campus GPS preset on each run. To use a differ
 | --- | --- |
 | [lib/main.dart](lib/main.dart) | Initializes Hive, app theme, locales and the splash screen |
 | [lib/screens/](lib/screens/) | Home, field drawing, Insights, chat, forecast and scanner flows |
+| [ask_ai_screen.dart](lib/screens/ask_ai_screen.dart) | Model setup, suggested questions, progress and streamed replies in three languages |
+| [farm_chat.dart](lib/services/farm_chat.dart) | Selected field, comparison across valid readings, dated satellite values and short conversation history |
+| [earth_engine.dart](lib/services/earth_engine.dart) | Direct satellite requests in the signed Android app with read-only Google authorization |
 | [lib/services/](lib/services/) | API requests, 30-minute in-memory caching, weather coordinates and saved boundaries |
 | [lib/models/](lib/models/) | Boundaries, alert logic and localized treatment mappings |
 | [lib/l10n/](lib/l10n/) | English, Marathi and Hindi ARB messages and generated localizations |
-| [test/](test/) | Startup, persistence, coordinate search and inconclusive scans |
+| [test/](test/) | Startup, field selection and persistence, coordinates, satellite results, scans and chat |
+
+## Check the farmer experience
+
+In **Ask AI**, download the optional model on a supported 64-bit Android device. With no field saved, check for five general questions. Select a field with soil moisture, a forecast and saved NDVI to see three more. A comparison appears only with at least two usable soil readings. Tap a question, check the waiting message and streamed reply, then use **Clear chat** to show the questions again. Test English, Hindi and Marathi at a narrow screen width.
+
+For the signed app, follow [Earth Engine setup](../farmer.md#7-set-up-google-earth-engine). Save two fields, analyze one, change fields and return. Check that the original observation date is restored only for its own field. A debug build uses the local API for analysis.
 
 ## Development checks
 

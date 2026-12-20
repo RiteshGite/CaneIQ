@@ -1,8 +1,37 @@
 import 'package:flutter/material.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:sugar_ai/screens/disclaimer_screen.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class AboutScreen extends StatelessWidget {
   const AboutScreen({super.key});
+
+  static final _guide = Uri.parse(
+    'https://github.com/RiteshGite/CaneIQ/blob/main/farmer.md',
+  );
+
+  Future<void> _openGuide(BuildContext context) async {
+    try {
+      if (await launchUrl(_guide, mode: LaunchMode.externalApplication)) return;
+    } catch (_) {
+      // Offer a copyable link on devices without a browser.
+    }
+    if (!context.mounted) return;
+    await showDialog<void>(
+      context: context,
+      builder:
+          (dialog) => AlertDialog(
+            title: const Text('Open this link in a browser'),
+            content: SelectableText(_guide.toString()),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialog),
+                child: const Text('Close'),
+              ),
+            ],
+          ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -37,6 +66,12 @@ class AboutScreen extends StatelessWidget {
               child: ListView(
                 padding: const EdgeInsets.all(16.0),
                 children: [
+                  _buildMenuButton(
+                    context,
+                    Icons.menu_book_outlined,
+                    "Farmer guide (English)",
+                    onTap: () => _openGuide(context),
+                  ),
                   _buildMenuButton(context, Icons.copyright, "Copyright"),
                   _buildMenuButton(
                     context,
@@ -63,12 +98,19 @@ class AboutScreen extends StatelessWidget {
                 ],
               ),
             ),
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 16.0),
-              child: Text(
-                "App Version: 1.1 (2)",
-                style: TextStyle(color: Colors.grey, fontSize: 14),
-              ),
+            FutureBuilder<PackageInfo>(
+              future: PackageInfo.fromPlatform(),
+              builder: (_, snapshot) {
+                final info = snapshot.data;
+                if (info == null) return const SizedBox.shrink();
+                return Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 16.0),
+                  child: Text(
+                    'CaneIQ ${info.version} (${info.buildNumber})',
+                    style: const TextStyle(color: Colors.grey, fontSize: 14),
+                  ),
+                );
+              },
             ),
           ],
         ),

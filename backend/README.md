@@ -2,7 +2,13 @@
 
 [Project overview](../README.md) · [Android client](../frontend/README.md) · [ML pipeline](../ml/README.md)
 
-FastAPI serves weather, soil moisture, field analysis, leaf screening and chat. Run commands from `backend/` so the default model and credential paths resolve correctly.
+FastAPI serves weather, soil moisture, field analysis, leaf screening and a separate chat endpoint for local development. Run commands from `backend/` so the default model and credential paths resolve correctly.
+
+## Which features use this API?
+
+The [Android release](../farmer.md) works without a running Python server. It calls Open-Meteo directly and processes leaf images and optional Qwen chat on the phone. The chat suggestions and waiting message live in the [Flutter screen](../frontend/lib/screens/ask_ai_screen.dart). The Android chat does not call `/chat`.
+
+For satellite analysis in the signed APK, users [sign in to Google](../farmer.md#7-set-up-google-earth-engine) with their own project access. Changing this server’s credentials has no effect on phone sign-in. The debug client uses the local API for weather, leaf scans and satellite analysis.
 
 ## Installation
 
