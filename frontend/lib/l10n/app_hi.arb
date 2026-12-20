@@ -1,5 +1,11 @@
 {
   "@@locale": "hi",
+  "activeField": "चुना हुआ खेत",
+  "chooseField": "खेत चुनें",
+  "gpsSource": "फ़ोन की लोकेशन",
+  "refreshAnalysis": "फिर से विश्लेषण करें",
+  "switchAccount": "दूसरा Google खाता चुनें",
+  "savedObservation": "पिछला सहेजा हुआ अवलोकन",
   "appName": "SugarAI",
   "askToAI": "AI से पूछें",
   "addNewField": "नया खेत जोड़ें",

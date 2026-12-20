@@ -1,5 +1,11 @@
 {
   "@@locale": "en",
+  "activeField": "Selected field",
+  "chooseField": "Choose a field",
+  "gpsSource": "Device location",
+  "refreshAnalysis": "Refresh analysis",
+  "switchAccount": "Use another Google account",
+  "savedObservation": "Last saved observation",
   "appName": "SugarAI",
   "@appName": {
     "description": "The name of the application"

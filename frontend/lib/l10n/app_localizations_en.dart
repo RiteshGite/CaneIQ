@@ -9,6 +9,24 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get activeField => 'Selected field';
+
+  @override
+  String get chooseField => 'Choose a field';
+
+  @override
+  String get gpsSource => 'Device location';
+
+  @override
+  String get refreshAnalysis => 'Refresh analysis';
+
+  @override
+  String get switchAccount => 'Use another Google account';
+
+  @override
+  String get savedObservation => 'Last saved observation';
+
+  @override
   String get appName => 'SugarAI';
 
   @override

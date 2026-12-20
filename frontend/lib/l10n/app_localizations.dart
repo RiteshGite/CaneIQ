@@ -100,6 +100,42 @@ abstract class AppLocalizations {
     Locale('mr'),
   ];
 
+  /// No description provided for @activeField.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected field'**
+  String get activeField;
+
+  /// No description provided for @chooseField.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a field'**
+  String get chooseField;
+
+  /// No description provided for @gpsSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Device location'**
+  String get gpsSource;
+
+  /// No description provided for @refreshAnalysis.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh analysis'**
+  String get refreshAnalysis;
+
+  /// No description provided for @switchAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Use another Google account'**
+  String get switchAccount;
+
+  /// No description provided for @savedObservation.
+  ///
+  /// In en, this message translates to:
+  /// **'Last saved observation'**
+  String get savedObservation;
+
   /// The name of the application
   ///
   /// In en, this message translates to:

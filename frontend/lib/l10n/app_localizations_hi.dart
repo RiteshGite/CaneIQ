@@ -9,6 +9,24 @@ class AppLocalizationsHi extends AppLocalizations {
   AppLocalizationsHi([String locale = 'hi']) : super(locale);
 
   @override
+  String get activeField => 'चुना हुआ खेत';
+
+  @override
+  String get chooseField => 'खेत चुनें';
+
+  @override
+  String get gpsSource => 'फ़ोन की लोकेशन';
+
+  @override
+  String get refreshAnalysis => 'फिर से विश्लेषण करें';
+
+  @override
+  String get switchAccount => 'दूसरा Google खाता चुनें';
+
+  @override
+  String get savedObservation => 'पिछला सहेजा हुआ अवलोकन';
+
+  @override
   String get appName => 'SugarAI';
 
   @override

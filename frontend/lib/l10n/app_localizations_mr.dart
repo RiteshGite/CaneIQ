@@ -9,6 +9,24 @@ class AppLocalizationsMr extends AppLocalizations {
   AppLocalizationsMr([String locale = 'mr']) : super(locale);
 
   @override
+  String get activeField => 'निवडलेले शेत';
+
+  @override
+  String get chooseField => 'शेत निवडा';
+
+  @override
+  String get gpsSource => 'फोनचे स्थान';
+
+  @override
+  String get refreshAnalysis => 'पुन्हा विश्लेषण करा';
+
+  @override
+  String get switchAccount => 'दुसरे Google खाते निवडा';
+
+  @override
+  String get savedObservation => 'शेवटचे जतन केलेले निरीक्षण';
+
+  @override
   String get appName => 'SugarAI';
 
   @override

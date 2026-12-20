@@ -77,8 +77,9 @@ class EarthEngine {
 
   static Future<Map<String, dynamic>> analyze(
     String id,
-    List<LatLng> points,
-  ) async {
+    List<LatLng> points, {
+    bool chooseAccount = false,
+  }) async {
     if (!projectPattern.hasMatch(id))
       throw const FormatException('Enter a valid Google Cloud project ID.');
     final query = expression(
@@ -86,7 +87,10 @@ class EarthEngine {
       points,
       DateTime.now(),
     );
-    final token = await channel.invokeMethod<String>('authorize');
+    final token = await channel.invokeMethod<String>(
+      'authorize',
+      chooseAccount,
+    );
     if (token == null || token.isEmpty)
       throw const FormatException('Google authorization required.');
     final response = await http

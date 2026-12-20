@@ -18,6 +18,7 @@ class _WeatherForecastScreenState extends State<WeatherForecastScreen> {
   final LocalFieldStorageService _storageService = LocalFieldStorageService();
 
   bool _isLoading = true;
+  String? _fieldName;
   List<Map<String, dynamic>> _displayData = [];
 
   @override
@@ -31,7 +32,8 @@ class _WeatherForecastScreenState extends State<WeatherForecastScreen> {
     setState(() => _isLoading = true);
 
     try {
-      final fields = await _storageService.getAllFields();
+      final fields = await _storageService.dashboardFields();
+      _fieldName = fields.firstOrNull?.name;
       final point = await weatherLocation(fields);
       final forecast = await _apiService.getWeatherForecast(
         point.latitude,
@@ -103,9 +105,20 @@ class _WeatherForecastScreenState extends State<WeatherForecastScreen> {
     return Scaffold(
       backgroundColor: AppTheme.backgroundLight,
       appBar: AppBar(
-        title: Text(
-          AppLocalizations.of(context)?.forecastTitle ??
-              '4-Day Forecast & Alerts',
+        toolbarHeight: 78,
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(AppLocalizations.of(context)!.forecastTitle),
+            if (!_isLoading)
+              Text(
+                _fieldName ?? AppLocalizations.of(context)!.gpsSource,
+                style: const TextStyle(
+                  fontSize: 15,
+                  color: AppTheme.forestGreen,
+                ),
+              ),
+          ],
         ),
       ),
       body: SafeArea(

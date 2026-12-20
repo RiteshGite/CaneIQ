@@ -36,16 +36,17 @@ class MainActivity : FlutterActivity() {
         reply.error(code, "Google authorization incomplete", (error as? ApiException)?.statusCode)
     }
 
-    private fun authorize(reply: MethodChannel.Result) {
+    private fun authorize(reply: MethodChannel.Result, chooseAccount: Boolean) {
         if (pending != null) {
             reply.error("busy", "Authorization in progress", null)
             return
         }
         pending = reply
-        val request = AuthorizationRequest.builder().setRequestedScopes(
+        val builder = AuthorizationRequest.builder().setRequestedScopes(
             listOf(Scope("https://www.googleapis.com/auth/earthengine.readonly"))
-        ).setPrompt(AuthorizationRequest.Prompt.SELECT_ACCOUNT).build()
-        auth.authorize(request).addOnSuccessListener { response ->
+        )
+        if (chooseAccount) builder.setPrompt(AuthorizationRequest.Prompt.SELECT_ACCOUNT)
+        auth.authorize(builder.build()).addOnSuccessListener { response ->
             if (response.hasResolution()) {
                 try {
                     startIntentSenderForResult(response.pendingIntent!!.intentSender, 8143, null, 0, 0, 0)
@@ -87,7 +88,7 @@ class MainActivity : FlutterActivity() {
         MethodChannel(engine.dartExecutor.binaryMessenger, "in.caneiq.android/earth")
             .setMethodCallHandler { call, reply ->
                 when (call.method) {
-                    "authorize" -> authorize(reply)
+                    "authorize" -> authorize(reply, call.arguments == true)
                     "project" -> reply.success(settings.getString("project", null))
                     "save" -> {
                         settings.edit().putString("project", call.arguments as? String).apply()

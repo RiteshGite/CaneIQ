@@ -2,6 +2,7 @@ import 'package:flutter/services.dart' show PlatformException;
 import '../services/earth_engine.dart';
 import 'package:flutter/foundation.dart' show kReleaseMode;
 import 'gis_map_screen.dart';
+import 'field_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:sugar_ai/theme/app_theme.dart';
 import 'package:sugar_ai/models/field_boundary.dart';
@@ -33,6 +34,9 @@ class _HealthDashboardScreenState extends State<HealthDashboardScreen> {
   final LocalFieldStorageService _storageService = LocalFieldStorageService();
 
   FieldBoundary? _currentField;
+  List<FieldBoundary> _fields = [];
+  int _request = 0;
+  bool _weatherLoading = false;
   bool _isLoading = true;
   String _errorMessage = "";
 
@@ -44,22 +48,37 @@ class _HealthDashboardScreenState extends State<HealthDashboardScreen> {
   @override
   void initState() {
     super.initState();
-    _initData();
+    _initData(select: widget.field?.id);
   }
 
-  Future<void> _initData() async {
+  Future<void> _initData({String? select}) async {
     if (!mounted) return;
+    final request = ++_request;
     setState(() {
       _isLoading = true;
+      _analysisError = null;
+      _analyzing = false;
       _errorMessage = '';
       _weatherData = _healthData = _forecastData = null;
     });
     try {
-      if (kReleaseMode) _project = await EarthEngine.project();
-      _currentField =
-          widget.field ?? (await _storageService.getAllFields()).firstOrNull;
+      final fields = await _storageService.dashboardFields(select: select);
+      final project = kReleaseMode ? await EarthEngine.project() : null;
+      if (!mounted || request != _request) return;
+      _project = project;
+      _fields = fields;
+      _currentField = fields.firstOrNull;
       final field = _currentField;
-      if (field == null || !mounted) return;
+      if (field == null) return;
+      if (project != null) {
+        _healthData = _storageService.lastAnalysis(project, field.id);
+        final pending = _storageService.pendingAnalysis(project, field.id);
+        if (pending != null) _showAnalysis(pending, request);
+      }
+      setState(() {
+        _isLoading = false;
+        _weatherLoading = true;
+      });
       final center = field.center;
       Future<void> load(
         Future<Map<String, dynamic>> call,
@@ -67,7 +86,7 @@ class _HealthDashboardScreenState extends State<HealthDashboardScreen> {
       ) async {
         try {
           final data = await call;
-          if (mounted) setState(() => apply(data));
+          if (mounted && request == _request) setState(() => apply(data));
         } catch (error) {
           debugPrint('Field data unavailable: $error');
         }
@@ -89,9 +108,14 @@ class _HealthDashboardScreenState extends State<HealthDashboardScreen> {
         ),
       ]);
     } catch (error) {
-      _errorMessage = error.toString();
+      if (request == _request) _errorMessage = error.toString();
     } finally {
-      if (mounted) setState(() => _isLoading = false);
+      if (mounted && request == _request) {
+        setState(() {
+          _isLoading = false;
+          _weatherLoading = false;
+        });
+      }
     }
   }
 
@@ -114,7 +138,7 @@ class _HealthDashboardScreenState extends State<HealthDashboardScreen> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     const Text(
-                      'Use a Google Cloud project registered for Earth Engine. Only its ID is saved here. Analysis sends the field boundary to Google and uses this project’s quota.',
+                      'Analysis sends the field boundary to Google and uses your project quota. This phone saves the project ID and each field’s last result. Changing or forgetting the project clears those results.',
                     ),
                     const SizedBox(height: 16),
                     TextFormField(
@@ -164,7 +188,9 @@ class _HealthDashboardScreenState extends State<HealthDashboardScreen> {
     );
     if (selected == null || !mounted) return;
     final id = selected.isEmpty ? null : selected;
+    if (id == _project) return;
     await EarthEngine.save(id);
+    await _storageService.clearAnalyses();
     if (mounted)
       setState(() {
         _project = id;
@@ -173,31 +199,54 @@ class _HealthDashboardScreenState extends State<HealthDashboardScreen> {
       });
   }
 
-  Future<void> _analyze() async {
+  Future<void> _analyze({bool chooseAccount = false}) async {
     final project = _project;
     if (project == null || _analyzing) return;
+    final field = _currentField!;
+    final operation = _storageService.analyze(
+      project,
+      field.id,
+      () => EarthEngine.analyze(
+        project,
+        field.points,
+        chooseAccount: chooseAccount,
+      ),
+    );
+    await _showAnalysis(operation, _request);
+  }
+
+  Future<void> _showAnalysis(
+    Future<Map<String, dynamic>> operation,
+    int request,
+  ) async {
     setState(() {
       _analyzing = true;
-      _healthData = null;
       _analysisError = null;
     });
+    String? failure;
     try {
-      final data = await EarthEngine.analyze(project, _currentField!.points);
-      if (mounted) setState(() => _healthData = data);
+      final data = await operation;
+      if (mounted && request == _request) setState(() => _healthData = data);
     } on PlatformException catch (e) {
-      _analysisError = EarthEngine.authorizationMessage(e);
+      failure = EarthEngine.authorizationMessage(e);
     } on FormatException catch (e) {
-      _analysisError = e.message;
+      failure = e.message;
     } catch (_) {
-      _analysisError =
+      failure =
           'Could not reach Earth Engine. Check your connection and retry.';
     } finally {
-      if (mounted) setState(() => _analyzing = false);
+      if (mounted && request == _request) {
+        setState(() {
+          _analyzing = false;
+          _analysisError = failure;
+        });
+      }
     }
   }
 
   Widget _earthControls() {
     final ndvi = _healthData?['mean_ndvi'] as num?;
+    final loc = AppLocalizations.of(context)!;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -207,10 +256,27 @@ class _HealthDashboardScreenState extends State<HealthDashboardScreen> {
           label: Text(_project ?? 'Set up Earth Engine'),
         ),
         if (_project != null)
-          FilledButton.icon(
-            onPressed: _analyzing ? null : _analyze,
-            icon: const Icon(Icons.satellite_alt),
-            label: Text(_analyzing ? 'Analyzing…' : 'Analyze with Google'),
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              FilledButton.icon(
+                onPressed: _analyzing ? null : _analyze,
+                icon: Icon(ndvi == null ? Icons.satellite_alt : Icons.refresh),
+                label: Text(
+                  _analyzing
+                      ? 'Analyzing…'
+                      : ndvi == null
+                      ? 'Analyze with Google'
+                      : loc.refreshAnalysis,
+                ),
+              ),
+              IconButton(
+                tooltip: loc.switchAccount,
+                onPressed:
+                    _analyzing ? null : () => _analyze(chooseAccount: true),
+                icon: const Icon(Icons.switch_account_outlined),
+              ),
+            ],
           ),
         if (_analysisError != null)
           Text(
@@ -220,7 +286,11 @@ class _HealthDashboardScreenState extends State<HealthDashboardScreen> {
         if (ndvi != null) ...[
           const SizedBox(height: 10),
           Text(
-            "Mean NDVI ${ndvi.toStringAsFixed(3)} · ${_healthData!['observation_date']}",
+            'Mean NDVI ${ndvi.toStringAsFixed(3)}',
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          Text(
+            "${loc.savedObservation} · ${_healthData!['observation_date'] ?? '—'}",
           ),
           const Text(
             'Sentinel-2 field average. The color covers the whole boundary. Values below 0.4 are flagged for inspection.',
@@ -320,15 +390,15 @@ class _HealthDashboardScreenState extends State<HealthDashboardScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          _currentField?.name ??
-                              AppLocalizations.of(context)?.healthDashboard ??
-                              "Health Dashboard",
-                          style: AppTheme.textTheme.displayLarge,
+                        FieldSelector(
+                          fields: _fields,
+                          onSelected: (id) => _initData(select: id),
                         ),
                         const SizedBox(height: 20),
 
-                        if (_weatherData == null ||
+                        if (_weatherLoading)
+                          const LinearProgressIndicator()
+                        else if (_weatherData == null ||
                             (!kReleaseMode && _healthData == null) ||
                             _forecastData == null)
                           TextButton.icon(
@@ -337,7 +407,7 @@ class _HealthDashboardScreenState extends State<HealthDashboardScreen> {
                             label: const Text('Some data unavailable. Retry'),
                           ),
                         // 1. Weather Card
-                        _buildWeatherCard(),
+                        if (_weatherData != null) _buildWeatherCard(),
                         const Text(
                           "Weather data by Open-Meteo",
                           style: TextStyle(fontSize: 12),
@@ -506,6 +576,7 @@ class _HealthDashboardScreenState extends State<HealthDashboardScreen> {
         child: Stack(
           children: [
             FlutterMap(
+              key: ValueKey(_currentField!.id),
               options: MapOptions(
                 initialCenter: center,
                 initialZoom: 17,

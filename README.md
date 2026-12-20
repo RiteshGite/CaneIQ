@@ -20,9 +20,9 @@ The standalone version includes English, Marathi and Hindi UI, mapping, per-fiel
 
 | Screen | How it works |
 | --- | --- |
-| Home | Shows locally saved fields and current weather. Before you save a field, weather uses device GPS. After that, it uses the newest field’s center. |
+| Home | Choose a field in Farm Overview. The weather card names the selected field and uses its center. With no saved fields, weather uses device location. |
 | Irrigation Status | Shows Open-Meteo modeled soil moisture at 7–28 cm for each saved field center. Tap refresh for updated readings. Nearby fields can share a weather grid cell. |
-| My Fields | Tap the trash icon beside a field and confirm its name to permanently remove its local boundary. Weather switches to the newest remaining field or device location. |
+| My Fields | Open a field to select it. Deleting a field removes its local boundary and satellite result. Deleting the active field selects the newest remaining field or returns to device location. |
 | Field Mapping | Find a village or paste latitude and longitude, choose satellite or street view, mark at least three corners and save a named boundary. |
 | Insights | Shows the field boundary and weather. Tap Set up Earth Engine to enable a field-wide vegetation index (NDVI) on Android. |
 | Forecast | Shows four days of forecast data and weather-based risk alerts. These alerts are screening rules, not confirmed diagnoses. |
@@ -33,12 +33,12 @@ The irrigation card uses screening thresholds for volumetric water content. Crit
 
 ## Satellite insights on Android
 
-1. Save a field, then open it from **My Fields**. The Insights tab opens the newest field.
+1. Save a field, then open **Insights**. When you have several fields, tap the selected field on Home or Insights to switch. The selection applies to Home, Insights and Forecast and survives an app restart. Saving a new field selects it.
 2. In **Satellite insights → Set up Earth Engine**, enter the ID of a [registered Earth Engine project](https://developers.google.com/earth-engine/guides/access) with the API enabled. Use an account that can compute values and use services on that project.
 3. Tap **Save → Analyze with Google**. Choose the authorized account and grant read-only access. A test-mode OAuth app requires an approved test account. Google Play services and internet access are required.
 4. Review the observation date and mean NDVI. The app selects the latest Sentinel-2 surface reflectance scene within 90 UTC days with less than 20% scene cloud cover. It averages valid vegetation, bare ground and water pixels inside the field at 10 m. The overlay shows one field average. Below 0.4 flags a field for inspection. Bare soil, harvesting and water can also lower the index. If the chosen scene has no valid pixels, try again later.
 
-Only the project ID is saved by the integration. Analysis sends the selected boundary to Google Earth Engine and consumes project quota. Tap the project ID to change or forget it. To revoke consent, remove the app in [Google Account connections](https://myaccount.google.com/connections). No service-account file is needed on Android.
+Starting with v1.3.0, the phone saves the project ID and the last successful NDVI summary and observation date for each field. Returning to Insights restores that result locally. Use **Refresh analysis** for a new query, or tap the account icon to choose another Google account. A failed refresh leaves the previous observation visible. Analysis sends the selected boundary to Google Earth Engine and consumes project quota. Changing or forgetting the project clears the saved summaries. CaneIQ does not persist Google access tokens. To revoke consent, remove the app in [Google Account connections](https://myaccount.google.com/connections).
 
 ## How the components fit together
 

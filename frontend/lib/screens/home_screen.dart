@@ -1,4 +1,5 @@
 import '../models/irrigation_status.dart';
+import 'field_selector.dart';
 import 'package:flutter/foundation.dart' show kReleaseMode;
 import 'package:latlong2/latlong.dart' show LatLng;
 import '../services/farm_location.dart';
@@ -291,10 +292,10 @@ class _HomeDashboardState extends State<_HomeDashboard> {
     );
   }
 
-  Future<void> _loadFields() async {
+  Future<void> _loadFields({String? select}) async {
     if (!mounted) return;
     final request = ++_request;
-    final fields = await _storageService.getAllFields();
+    final fields = await _storageService.dashboardFields(select: select);
     if (!mounted || request != _request) return;
     setState(() {
       _savedFields = fields;
@@ -991,7 +992,11 @@ class _HomeDashboardState extends State<_HomeDashboard> {
             '${AppLocalizations.of(context)!.myFields} · ${_savedFields.length}',
             style: AppTheme.textTheme.titleMedium,
           ),
-          if (_savedFields.isNotEmpty) Text(_savedFields.first.name),
+          const SizedBox(height: 10),
+          FieldSelector(
+            fields: _savedFields,
+            onSelected: (id) => _loadFields(select: id),
+          ),
         ],
       ),
     );
@@ -1060,8 +1065,12 @@ class _HomeDashboardState extends State<_HomeDashboard> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    "$_weatherSource · Open-Meteo",
-                    style: Theme.of(context).textTheme.bodySmall,
+                    _weatherSource,
+                    style: const TextStyle(
+                      color: AppTheme.forestGreen,
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                   Row(
                     children: [
@@ -1071,12 +1080,13 @@ class _HomeDashboardState extends State<_HomeDashboard> {
                         size: 20,
                       ),
                       const SizedBox(width: 8),
-                      Text(
-                        AppLocalizations.of(context)?.currentWeather ??
-                            "Current Weather",
-                        style: const TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 13,
+                      Expanded(
+                        child: Text(
+                          "${AppLocalizations.of(context)!.currentWeather} · Open-Meteo",
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 13,
+                          ),
                         ),
                       ),
                     ],
