@@ -44,7 +44,11 @@ class HealthApiService {
   }
 
   /// Fetch current weather based on coordinates
-  Future<Map<String, dynamic>> getCurrentWeather(double lat, double lon) async {
+  Future<Map<String, dynamic>> getCurrentWeather(
+    double lat,
+    double lon, {
+    bool allowStale = true,
+  }) async {
     final String cacheKey =
         'weather_${lat.toStringAsFixed(4)}_${lon.toStringAsFixed(4)}';
     final cached = _apiCache[cacheKey];
@@ -74,11 +78,11 @@ class HealthApiService {
         _apiCache[cacheKey] = _CacheItem(data: data, timestamp: DateTime.now());
         return data;
       } else {
-        if (cached != null) return cached.data;
+        if (allowStale && cached != null) return cached.data;
         throw Exception('Failed to load weather data');
       }
     } catch (e) {
-      if (cached != null) return cached.data;
+      if (allowStale && cached != null) return cached.data;
       throw Exception('Error fetching weather: $e');
     }
   }
@@ -86,8 +90,9 @@ class HealthApiService {
   /// Fetch 4-day weather forecast based on coordinates
   Future<Map<String, dynamic>> getWeatherForecast(
     double lat,
-    double lon,
-  ) async {
+    double lon, {
+    bool allowStale = true,
+  }) async {
     final String cacheKey =
         'forecast_${lat.toStringAsFixed(4)}_${lon.toStringAsFixed(4)}';
     final cached = _apiCache[cacheKey];
@@ -110,11 +115,11 @@ class HealthApiService {
         _apiCache[cacheKey] = _CacheItem(data: data, timestamp: DateTime.now());
         return data;
       } else {
-        if (cached != null) return cached.data;
+        if (allowStale && cached != null) return cached.data;
         throw Exception('Failed to load forecast data');
       }
     } catch (e) {
-      if (cached != null) return cached.data;
+      if (allowStale && cached != null) return cached.data;
       throw Exception('Error fetching forecast: $e');
     }
   }
@@ -238,34 +243,6 @@ class HealthApiService {
         );
       }
       throw Exception('Error linking to ML API: $e');
-    }
-  }
-
-  /// Send a chat message to the Ask AI backend
-  Future<Map<String, dynamic>> sendChatMessage(
-    String message,
-    Map<String, dynamic> contextData,
-  ) async {
-    try {
-      final body = jsonEncode({
-        "question": message,
-        "lat": contextData['lat'] ?? 0.0,
-        "lon": contextData['lon'] ?? 0.0,
-      });
-
-      final response = await http.post(
-        Uri.parse('$baseUrl/chat'),
-        headers: {'Content-Type': 'application/json'},
-        body: body,
-      );
-
-      if (response.statusCode == 200) {
-        return jsonDecode(response.body);
-      } else {
-        throw Exception('Failed to send message: ${response.statusCode}');
-      }
-    } catch (e) {
-      throw Exception('Error communicating with Ask AI: $e');
     }
   }
 }

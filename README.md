@@ -12,7 +12,7 @@ CaneIQ helps growers map sugarcane fields, check weather and screen leaf photos.
 
 Open the APK on your Android phone and follow Android’s installation prompts. Only install an APK you trust. You can verify its SHA-256 against the release checksum. Update with the same app installed to retain locally saved fields.
 
-The standalone version includes English, Marathi and Hindi UI, mapping, per-field irrigation estimates, current weather, four-day forecasts and on-device scanning. Earth Engine analysis is optional in v1.2.0. Chat remains available only in the development setup. The development setup below also supports an optional local Python API.
+The standalone version includes English, Marathi and Hindi UI, mapping, per-field irrigation estimates, current weather, four-day forecasts and on-device scanning. Earth Engine analysis and local Qwen chat are optional. The development setup below also supports an optional local Python API.
 
 [Android app](frontend/README.md) · [API and credentials](backend/README.md) · [ML training](ml/README.md) · [Publishing](deploy/README.md) · [Troubleshooting](#troubleshooting)
 
@@ -27,9 +27,16 @@ The standalone version includes English, Marathi and Hindi UI, mapping, per-fiel
 | Insights | Shows the field boundary and weather. Tap Set up Earth Engine to enable a field-wide vegetation index (NDVI) on Android. |
 | Forecast | Shows four days of forecast data and weather-based risk alerts. These alerts are screening rules, not confirmed diagnoses. |
 | Image Help | Screens photos on Android using six-class EfficientNet-B1. Debug builds use the local API. Uncertain predictions offer a retry and general preventive guidance. |
-| Ask to AI (local development only) | Uses the saved field and a Gemini API key to answer sugarcane questions. |
+| Ask AI | Ask about your sugarcane using a small language model on supported Android phones. |
 
 The irrigation card uses screening thresholds for volumetric water content. Critical means below 20%, Monitor means 20–30%, and Adequate means above 30%. Unavailable means no valid estimate. These estimates do not measure actual irrigation or account for soil type. Check the soil before watering.
+
+## Ask AI on Android
+
+1. Open **Ask AI** on a supported 64-bit Android device. Allow about 800 MB free for the model and its working cache. Tap **Download** on Wi-Fi and keep this screen open. The app downloads a pinned [Qwen3-0.6B model](https://huggingface.co/litert-community/Qwen3-0.6B/tree/8d42ab5f1db14cad987fac57aeb17d070f9e180d) (Apache 2.0, 343 MB) from Hugging Face and verifies its SHA-256. You can pause and resume, or remove the model from the chat menu.
+2. Select a field and expand **Field readings**. CaneIQ gathers current weather, modeled soil moisture at two depths, irrigation status and any saved NDVI with its observation date. The four-day forecast applies to the selected field. Other field summaries fit within a limited prompt, so select a specific field for detail. Leaf photos and scan results are separate from chat.
+3. Ask a question. [LiteRT-LM](https://github.com/google-ai-edge/LiteRT-LM) generates text on the phone without an account or API key. The prompt includes the most recent two exchanges in shortened form. Switching fields or leaving the screen clears this conversation. The app requests the selected language. Accuracy, translation and speed vary.
+4. Chat works offline after setup. Online weather uses the same field centers and 30-minute cache as Home. Refresh to reload readings. Missing observations stay unavailable. Never rely solely on generated advice for irrigation or chemical treatment. Compare the answer with the displayed readings and ask a local agronomist.
 
 ## Satellite insights on Android
 
@@ -51,7 +58,7 @@ flowchart LR
     B --> D[Open-Meteo]
     B --> E[Google Earth Engine]
     A -->|Optional Android OAuth| E
-    B --> F[Gemini]
+    A -->|Private Android chat| F[Qwen3 via LiteRT-LM]
     B --> G[Six-class PyTorch model]
     I[ML notebooks] --> J[Separate eleven-class checkpoint]
 ```
@@ -83,7 +90,7 @@ cp -n backend/.env.example backend/.env
 flutter doctor -v
 ```
 
-On a CPU-only laptop, see the [smaller PyTorch installation](backend/README.md#installation) before installing requirements. No training is needed. Weather, mapping and leaf inference can run without cloud keys. Configure [Earth Engine and Gemini](backend/README.md#configuration) for satellite analysis and chat. Keep all credentials on the backend.
+On a CPU-only laptop, see the [smaller PyTorch installation](backend/README.md#installation) before installing requirements. No training is needed. Weather, mapping and leaf inference can run without cloud keys. See the [backend configuration](backend/README.md#configuration) for local satellite analysis. Android chat runs independently.
 
 ### 2A. Run on an Android emulator
 
@@ -132,12 +139,12 @@ Replace `PHONE_SERIAL` with the phone ID from `adb devices`. Flutter builds for 
 | Symptom | What to check |
 | --- | --- |
 | Phone cannot reach the API | Confirm the API is running and check `adb -d reverse --list`. Use `-e` for an emulator. |
-| Wrong location or weather | Check the device’s simulated GPS and which field was saved most recently. |
+| Wrong location or weather | Check the device’s simulated GPS and which field is selected. |
 | Insights has no analysis | Save a field first. Verify Earth Engine access, the polygon and the backend logs. |
 | Build is slow or the emulator stops | Use one AVD. Close it before the first build on a low-memory laptop, or use a USB phone. |
-| Chat unavailable | Set `GEMINI_API_KEY` and restart the API. |
+| Chat unavailable | Use a 64-bit Android device and check available storage. Resume a partial download or remove the model and download it again. |
 | Stale dependencies | Run `flutter pub get` from `frontend/` and rebuild without `--skip-build`. |
 
 ## Data and limitations
 
-Boundaries are stored on the device. Uninstalling the app or clearing its data may remove them. The release processes leaf images locally. Weather coordinates and place searches are sent to [Open-Meteo](https://open-meteo.com/) and map tiles are fetched from imagery providers. The free weather service is for non-commercial use. In development, photos go to your local PyTorch API and optional satellite and chat integrations use external services. The training dataset and private credentials are excluded from Git. The local debug setup is intended for development. Validate field conditions before acting on model predictions.
+Boundaries are stored on the device. Uninstalling the app or clearing its data may remove them. The release processes leaf images locally. Weather coordinates and place searches are sent to [Open-Meteo](https://open-meteo.com/) and map tiles are fetched from imagery providers. The free weather service is for non-commercial use. In development, photos go to your local PyTorch API and optional satellite analysis uses external services. The training dataset and private credentials are excluded from Git. The local debug setup is intended for development. Validate field conditions before acting on model predictions.

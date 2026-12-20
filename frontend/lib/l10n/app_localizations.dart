@@ -100,6 +100,144 @@ abstract class AppLocalizations {
     Locale('mr'),
   ];
 
+  /// No description provided for @chatLowest.
+  ///
+  /// In en, this message translates to:
+  /// **'Lowest estimated moisture'**
+  String get chatLowest;
+
+  /// No description provided for @chatTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask about your sugarcane'**
+  String get chatTitle;
+
+  /// No description provided for @chatIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Download Qwen3 once. It generates answers on this phone without an API key. Weather needs internet. Keep this screen open while downloading and allow extra space for the model cache.'**
+  String get chatIntro;
+
+  /// No description provided for @chatInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get chatInstall;
+
+  /// No description provided for @chatResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume download'**
+  String get chatResume;
+
+  /// No description provided for @chatRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove model from phone'**
+  String get chatRemove;
+
+  /// No description provided for @chatStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get chatStop;
+
+  /// No description provided for @chatUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat requires a supported 64-bit Android device.'**
+  String get chatUnsupported;
+
+  /// No description provided for @chatStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'Free up space for the model and try again.'**
+  String get chatStorage;
+
+  /// No description provided for @chatDownloadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Download failed. Check your internet and available space, then retry.'**
+  String get chatDownloadError;
+
+  /// No description provided for @chatError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not generate an answer. Try a shorter question or restart the app.'**
+  String get chatError;
+
+  /// No description provided for @chatThinking.
+  ///
+  /// In en, this message translates to:
+  /// **'Generating on this phone…'**
+  String get chatThinking;
+
+  /// No description provided for @chatCaution.
+  ///
+  /// In en, this message translates to:
+  /// **'AI can make mistakes. Check readings and consult an agronomist before treatment.'**
+  String get chatCaution;
+
+  /// No description provided for @chatQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask a question…'**
+  String get chatQuestion;
+
+  /// No description provided for @chatIrrigation.
+  ///
+  /// In en, this message translates to:
+  /// **'Which field has the lowest soil moisture?'**
+  String get chatIrrigation;
+
+  /// No description provided for @chatCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'What should I check before watering?'**
+  String get chatCheck;
+
+  /// No description provided for @chatMoisture.
+  ///
+  /// In en, this message translates to:
+  /// **'Soil moisture · 7–28 cm'**
+  String get chatMoisture;
+
+  /// No description provided for @chatClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear chat'**
+  String get chatClear;
+
+  /// No description provided for @chatGeneral.
+  ///
+  /// In en, this message translates to:
+  /// **'Save a field on Home for personalized answers.'**
+  String get chatGeneral;
+
+  /// No description provided for @chatFields.
+  ///
+  /// In en, this message translates to:
+  /// **'Field readings'**
+  String get chatFields;
+
+  /// No description provided for @chatRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Reload readings'**
+  String get chatRefresh;
+
+  /// No description provided for @chatMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Unavailable'**
+  String get chatMissing;
+
+  /// No description provided for @chatContextError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load fields. Try again.'**
+  String get chatContextError;
+
   /// No description provided for @activeField.
   ///
   /// In en, this message translates to:
@@ -145,7 +283,7 @@ abstract class AppLocalizations {
   /// No description provided for @askToAI.
   ///
   /// In en, this message translates to:
-  /// **'Ask to AI'**
+  /// **'Ask AI'**
   String get askToAI;
 
   /// No description provided for @addNewField.

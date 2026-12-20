@@ -36,7 +36,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   final List<Widget> _screens = [
     const _HomeDashboard(), // New Dashboard Tab
     const HealthDashboardScreen(), // Insights
-    if (!kReleaseMode) const AskAiScreen(), // Ask to AI
+    const AskAiScreen(),
     const WeatherForecastScreen(), // Weather Forecast
     const DiseaseScannerScreen(), // Image Help moved to Profile position
   ];
@@ -86,12 +86,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               activeIcon: Icon(Icons.analytics),
               label: AppLocalizations.of(context)?.insights ?? 'Insights',
             ),
-            if (!kReleaseMode)
-              BottomNavigationBarItem(
-                icon: Icon(Icons.chat_bubble_outline),
-                activeIcon: Icon(Icons.chat_bubble),
-                label: AppLocalizations.of(context)?.askToAI ?? 'Ask to AI',
-              ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.chat_bubble_outline),
+              activeIcon: Icon(Icons.chat_bubble),
+              label: AppLocalizations.of(context)!.askToAI,
+            ),
             BottomNavigationBarItem(
               icon: Icon(Icons.cloud_outlined),
               activeIcon: Icon(Icons.cloud),

@@ -9,6 +9,79 @@ class AppLocalizationsHi extends AppLocalizations {
   AppLocalizationsHi([String locale = 'hi']) : super(locale);
 
   @override
+  String get chatLowest => 'सबसे कम अनुमानित नमी';
+
+  @override
+  String get chatTitle => 'गन्ने के बारे में पूछें';
+
+  @override
+  String get chatIntro =>
+      'Qwen3 एक बार डाउनलोड करें। जवाब इसी फ़ोन पर बनते हैं। API कुंजी की ज़रूरत नहीं है। मौसम के लिए इंटरनेट चाहिए। डाउनलोड करते समय यह स्क्रीन खुली रखें और कैश के लिए जगह छोड़ें।';
+
+  @override
+  String get chatInstall => 'डाउनलोड करें';
+
+  @override
+  String get chatResume => 'डाउनलोड जारी रखें';
+
+  @override
+  String get chatRemove => 'फ़ोन से मॉडल हटाएँ';
+
+  @override
+  String get chatStop => 'रोकें';
+
+  @override
+  String get chatUnsupported => 'चैट के लिए 64-बिट Android फ़ोन चाहिए।';
+
+  @override
+  String get chatStorage => 'फ़ोन में जगह खाली करके फिर कोशिश करें।';
+
+  @override
+  String get chatDownloadError =>
+      'डाउनलोड नहीं हुआ। इंटरनेट और खाली जगह जाँचकर फिर कोशिश करें।';
+
+  @override
+  String get chatError => 'जवाब नहीं मिला। छोटा सवाल पूछें या ऐप फिर खोलें।';
+
+  @override
+  String get chatThinking => 'फ़ोन पर जवाब बन रहा है…';
+
+  @override
+  String get chatCaution =>
+      'AI से गलती हो सकती है। आँकड़े जाँचें और उपचार से पहले कृषि विशेषज्ञ की सलाह लें।';
+
+  @override
+  String get chatQuestion => 'अपना सवाल लिखें…';
+
+  @override
+  String get chatIrrigation => 'किस खेत में मिट्टी की नमी सबसे कम है?';
+
+  @override
+  String get chatCheck => 'सिंचाई से पहले क्या जाँचें?';
+
+  @override
+  String get chatMoisture => 'मिट्टी की नमी · 7–28 सेमी';
+
+  @override
+  String get chatClear => 'चैट साफ़ करें';
+
+  @override
+  String get chatGeneral =>
+      'अपने खेत के अनुसार जवाब पाने के लिए होम पर खेत जोड़ें।';
+
+  @override
+  String get chatFields => 'खेत के आँकड़े';
+
+  @override
+  String get chatRefresh => 'आँकड़े फिर लोड करें';
+
+  @override
+  String get chatMissing => 'उपलब्ध नहीं';
+
+  @override
+  String get chatContextError => 'खेत लोड नहीं हुए। फिर कोशिश करें।';
+
+  @override
   String get activeField => 'चुना हुआ खेत';
 
   @override

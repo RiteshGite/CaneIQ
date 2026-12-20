@@ -9,6 +9,79 @@ class AppLocalizationsMr extends AppLocalizations {
   AppLocalizationsMr([String locale = 'mr']) : super(locale);
 
   @override
+  String get chatLowest => 'सर्वात कमी अंदाजित ओलावा';
+
+  @override
+  String get chatTitle => 'उसाबद्दल विचारा';
+
+  @override
+  String get chatIntro =>
+      'Qwen3 एकदा डाउनलोड करा. उत्तर याच फोनवर तयार होते. API की लागत नाही. हवामानासाठी इंटरनेट आवश्यक आहे. डाउनलोड करताना हे पान उघडे ठेवा आणि कॅशेसाठी जागा ठेवा.';
+
+  @override
+  String get chatInstall => 'डाउनलोड करा';
+
+  @override
+  String get chatResume => 'डाउनलोड पुढे सुरू करा';
+
+  @override
+  String get chatRemove => 'फोनवरून मॉडेल काढा';
+
+  @override
+  String get chatStop => 'थांबवा';
+
+  @override
+  String get chatUnsupported => 'चॅटसाठी 64-बिट Android फोन आवश्यक आहे.';
+
+  @override
+  String get chatStorage => 'फोनमध्ये जागा मोकळी करून पुन्हा प्रयत्न करा.';
+
+  @override
+  String get chatDownloadError =>
+      'डाउनलोड झाले नाही. इंटरनेट आणि उपलब्ध जागा तपासून पुन्हा प्रयत्न करा.';
+
+  @override
+  String get chatError =>
+      'उत्तर मिळाले नाही. लहान प्रश्न विचारा किंवा अ‍ॅप पुन्हा उघडा.';
+
+  @override
+  String get chatThinking => 'फोनवर उत्तर तयार होत आहे…';
+
+  @override
+  String get chatCaution =>
+      'AI चुकू शकते. नोंदी तपासा आणि उपचारापूर्वी कृषी तज्ज्ञांचा सल्ला घ्या.';
+
+  @override
+  String get chatQuestion => 'प्रश्न लिहा…';
+
+  @override
+  String get chatIrrigation => 'कोणत्या शेतात जमिनीतील ओलावा सर्वात कमी आहे?';
+
+  @override
+  String get chatCheck => 'पाणी देण्यापूर्वी काय तपासावे?';
+
+  @override
+  String get chatMoisture => 'जमिनीतील ओलावा · 7–28 सेमी';
+
+  @override
+  String get chatClear => 'चॅट साफ करा';
+
+  @override
+  String get chatGeneral => 'तुमच्या शेतानुसार उत्तरांसाठी होमवर शेत जोडा.';
+
+  @override
+  String get chatFields => 'शेतातील नोंदी';
+
+  @override
+  String get chatRefresh => 'नोंदी पुन्हा लोड करा';
+
+  @override
+  String get chatMissing => 'उपलब्ध नाही';
+
+  @override
+  String get chatContextError => 'शेत लोड झाले नाही. पुन्हा प्रयत्न करा.';
+
+  @override
   String get activeField => 'निवडलेले शेत';
 
   @override

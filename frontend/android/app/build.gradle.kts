@@ -22,10 +22,6 @@ android {
         targetCompatibility = JavaVersion.VERSION_11
     }
 
-    kotlinOptions {
-        jvmTarget = JavaVersion.VERSION_11.toString()
-    }
-
     defaultConfig {
 
         applicationId = "com.example.sugar_ai"
@@ -74,6 +70,12 @@ androidComponents {
     }
 }
 
+kotlin {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_11)
+    }
+}
+
 flutter {
     source = "../.."
 }
@@ -88,6 +90,7 @@ configurations.all {
 }
 
 dependencies {
+    implementation("com.google.ai.edge.litertlm:litertlm-android:0.19.1")
     implementation("com.google.android.gms:play-services-auth:22.0.0")
     implementation("com.microsoft.onnxruntime:onnxruntime-android:1.23.2")
 }

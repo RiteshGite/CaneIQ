@@ -9,6 +9,80 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get chatLowest => 'Lowest estimated moisture';
+
+  @override
+  String get chatTitle => 'Ask about your sugarcane';
+
+  @override
+  String get chatIntro =>
+      'Download Qwen3 once. It generates answers on this phone without an API key. Weather needs internet. Keep this screen open while downloading and allow extra space for the model cache.';
+
+  @override
+  String get chatInstall => 'Download';
+
+  @override
+  String get chatResume => 'Resume download';
+
+  @override
+  String get chatRemove => 'Remove model from phone';
+
+  @override
+  String get chatStop => 'Stop';
+
+  @override
+  String get chatUnsupported =>
+      'Chat requires a supported 64-bit Android device.';
+
+  @override
+  String get chatStorage => 'Free up space for the model and try again.';
+
+  @override
+  String get chatDownloadError =>
+      'Download failed. Check your internet and available space, then retry.';
+
+  @override
+  String get chatError =>
+      'Could not generate an answer. Try a shorter question or restart the app.';
+
+  @override
+  String get chatThinking => 'Generating on this phone…';
+
+  @override
+  String get chatCaution =>
+      'AI can make mistakes. Check readings and consult an agronomist before treatment.';
+
+  @override
+  String get chatQuestion => 'Ask a question…';
+
+  @override
+  String get chatIrrigation => 'Which field has the lowest soil moisture?';
+
+  @override
+  String get chatCheck => 'What should I check before watering?';
+
+  @override
+  String get chatMoisture => 'Soil moisture · 7–28 cm';
+
+  @override
+  String get chatClear => 'Clear chat';
+
+  @override
+  String get chatGeneral => 'Save a field on Home for personalized answers.';
+
+  @override
+  String get chatFields => 'Field readings';
+
+  @override
+  String get chatRefresh => 'Reload readings';
+
+  @override
+  String get chatMissing => 'Unavailable';
+
+  @override
+  String get chatContextError => 'Could not load fields. Try again.';
+
+  @override
   String get activeField => 'Selected field';
 
   @override
@@ -30,7 +104,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appName => 'SugarAI';
 
   @override
-  String get askToAI => 'Ask to AI';
+  String get askToAI => 'Ask AI';
 
   @override
   String get addNewField => 'Add New Field';

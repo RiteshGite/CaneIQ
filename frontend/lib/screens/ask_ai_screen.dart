@@ -1,428 +1,408 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_markdown/flutter_markdown.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/services.dart';
+import 'package:sugar_ai/l10n/app_localizations.dart';
+import 'package:sugar_ai/services/farm_chat.dart';
 import 'package:sugar_ai/theme/app_theme.dart';
-import 'package:sugar_ai/services/health_api_service.dart';
-import 'package:sugar_ai/services/local_field_storage_service.dart';
-import 'package:sugar_ai/models/field_boundary.dart';
-import 'package:sugar_ai/providers/locale_provider.dart';
+import 'field_selector.dart';
 
-class ChatMessage {
-  final String text;
-  final bool isUser;
-  bool isAnimated;
-
-  ChatMessage({
-    required this.text,
-    required this.isUser,
-    this.isAnimated = false,
-  });
-}
-
-class AskAiScreen extends ConsumerStatefulWidget {
-  const AskAiScreen({super.key});
+class AskAiScreen extends StatefulWidget {
+  const AskAiScreen({super.key, this.source});
+  final FarmChat? source;
 
   @override
-  ConsumerState<AskAiScreen> createState() => _AskAiScreenState();
+  State<AskAiScreen> createState() => _AskAiScreenState();
 }
 
-class _AskAiScreenState extends ConsumerState<AskAiScreen> {
-  final TextEditingController _controller = TextEditingController();
-  final List<ChatMessage> _messages = [];
-  final HealthApiService _apiService = HealthApiService();
-  final LocalFieldStorageService _storageService = LocalFieldStorageService();
-  final ScrollController _scrollController = ScrollController();
-
-  bool _isLoadingContext = true;
-  bool _isTyping = false;
-  Map<String, dynamic> _farmContext = {};
+class _AskAiScreenState extends State<AskAiScreen> {
+  static const channel = MethodChannel('in.caneiq.android/chat');
+  final input = TextEditingController();
+  final scroll = ScrollController();
+  final turns = <ChatTurn>[];
+  late final source = widget.source ?? FarmChat();
+  List<FarmReading> readings = [];
+  String? status, error, operation, pending;
+  String response = '';
+  int progress = 0;
+  bool loading = true;
+  bool get busy => operation != null;
+  AppLocalizations get loc => AppLocalizations.of(context)!;
 
   @override
   void initState() {
     super.initState();
-    _fetchFarmContext();
+    channel.setMethodCallHandler((call) async {
+      if (!mounted) return;
+      if (call.method == 'progress' && operation == 'download') {
+        setState(() => progress = call.arguments as int);
+      } else if (call.method == 'token' && operation == 'ask') {
+        setState(() => response += call.arguments as String);
+        _bottom();
+      }
+    });
+    _status();
+    _load();
   }
 
-  Future<void> _fetchFarmContext() async {
+  Future<void> _status() async {
+    String? state;
     try {
-      final fields = await _storageService.getAllFields();
-      if (fields.isEmpty) {
-        setState(() {
-          _isLoadingContext = false;
-          _farmContext = {"status": "No farms mapped yet"};
-        });
-        return;
-      }
-
-      final FieldBoundary latestField = fields.first;
-
-      double sumLat = 0, sumLon = 0;
-      for (var p in latestField.points) {
-        sumLat += p.latitude;
-        sumLon += p.longitude;
-      }
-      final double centerLat = sumLat / latestField.points.length;
-      final double centerLon = sumLon / latestField.points.length;
-
-      final responses = await Future.wait([
-        _apiService
-            .getCurrentWeather(centerLat, centerLon)
-            .catchError((_) => <String, dynamic>{}),
-        _apiService
-            .analyzeHealth(latestField.points)
-            .catchError((_) => <String, dynamic>{}),
-      ]);
-
-      setState(() {
-        _farmContext = {
-          "farm_name": latestField.name,
-          "lat": centerLat,
-          "lon": centerLon,
-          "weather": responses[0],
-          "health": responses[1],
-        };
-        _isLoadingContext = false;
-      });
-    } catch (e) {
-      debugPrint("Error fetching context for AI: $e");
-      setState(() {
-        _isLoadingContext = false;
-        _farmContext = {"error": "Could not fetch active farm data"};
-      });
+      state = await channel.invokeMethod<String>('status');
+    } on MissingPluginException {
+      state = 'unsupported';
+    } on PlatformException {
+      state = 'unsupported';
     }
+    if (mounted) setState(() => status = state);
   }
 
-  Future<void> _sendMessage() async {
-    if (_controller.text.trim().isEmpty) return;
-
-    final userText = _controller.text.trim();
-    _controller.clear();
-
+  Future<void> _load({String? selected}) async {
     setState(() {
-      _messages.add(ChatMessage(text: userText, isUser: true));
-      _isTyping = true;
+      loading = true;
+      error = null;
+      if (selected != null) {
+        turns.clear();
+        input.clear();
+      }
     });
-
-    _scrollToBottom();
-
     try {
-      final locale = ref.read(localeProvider);
-      final languageCode = locale.languageCode;
-
-      String promptText = userText;
-      if (languageCode == 'mr') {
-        promptText =
-            "$userText\n\n(IMPORTANT: Please reply to this entirely in Marathi language)";
-      } else if (languageCode == 'hi') {
-        promptText =
-            "$userText\n\n(IMPORTANT: Please reply to this entirely in Hindi language)";
-      } else {
-        promptText =
-            "$userText\n\n(IMPORTANT: Please reply to this entirely in English)";
+      final fields = await source.load(selected: selected);
+      if (mounted) setState(() => readings = fields);
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          readings = [];
+          error = 'context';
+        });
       }
-
-      final response = await _apiService.sendChatMessage(
-        promptText,
-        _farmContext,
-      );
-
-      setState(() {
-        _isTyping = false;
-        _messages.add(
-          ChatMessage(
-            text:
-                response['answer'] ?? "I'm sorry, I couldn't understand that.",
-            isUser: false,
-          ),
-        );
-      });
-      _scrollToBottom();
-    } catch (e) {
-      setState(() {
-        _isTyping = false;
-        _messages.add(
-          ChatMessage(
-            text:
-                "Error reaching the intelligence server. Please try again later.",
-            isUser: false,
-          ),
-        );
-      });
-      _scrollToBottom();
+    } finally {
+      if (mounted) setState(() => loading = false);
     }
-  }
-
-  void _scrollToBottom() {
-    Future.delayed(const Duration(milliseconds: 100), () {
-      if (_scrollController.hasClients) {
-        _scrollController.animateTo(
-          _scrollController.position.maxScrollExtent,
-          duration: const Duration(milliseconds: 300),
-          curve: Curves.easeOut,
-        );
-      }
-    });
-  }
-
-  Widget _buildMessageBubble(ChatMessage message) {
-    return Align(
-      alignment: message.isUser ? Alignment.centerRight : Alignment.centerLeft,
-      child: Container(
-        margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color:
-              message.isUser
-                  ? AppTheme.leafGreen.withValues(alpha: 0.9)
-                  : Colors.white,
-          borderRadius: BorderRadius.only(
-            topLeft: const Radius.circular(20),
-            topRight: const Radius.circular(20),
-            bottomLeft: Radius.circular(message.isUser ? 20 : 0),
-            bottomRight: Radius.circular(message.isUser ? 0 : 20),
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.05),
-              blurRadius: 5,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
-        constraints: BoxConstraints(
-          maxWidth: MediaQuery.of(context).size.width * 0.75,
-        ),
-        child:
-            message.isUser || message.isAnimated
-                ? (message.isUser
-                    ? Text(
-                      message.text,
-                      style: const TextStyle(color: Colors.white, fontSize: 16),
-                    )
-                    : MarkdownBody(
-                      data: message.text,
-                      styleSheet: MarkdownStyleSheet(
-                        p: const TextStyle(fontSize: 15, color: Colors.black87),
-                        strong: const TextStyle(
-                          fontWeight: FontWeight.bold,
-                          color: Colors.black,
-                        ),
-                      ),
-                    ))
-                : _AnimatedMessageBubble(
-                  message: message,
-                  onAnimationComplete: () {
-                    if (mounted) {
-                      setState(() {
-                        message.isAnimated = true;
-                      });
-                    }
-                  },
-                ),
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppTheme.backgroundLight,
-      appBar: AppBar(
-        title: const Text('Ask AI', style: TextStyle(color: Colors.white)),
-        backgroundColor: AppTheme.forestGreen,
-        foregroundColor: Colors.white,
-        elevation: 0,
-        actions: [
-          if (_isLoadingContext)
-            const Padding(
-              padding: EdgeInsets.only(right: 20),
-              child: SizedBox(
-                width: 20,
-                height: 20,
-                child: CircularProgressIndicator(
-                  color: Colors.white,
-                  strokeWidth: 2,
-                ),
-              ),
-            ),
-        ],
-      ),
-      body: Column(
-        children: [
-          Expanded(
-            child:
-                _messages.isEmpty
-                    ? Center(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            Icons.smart_toy_outlined,
-                            size: 60,
-                            color: AppTheme.forestGreen.withValues(alpha: 0.6),
-                          ),
-                          const SizedBox(height: 16),
-                          Text(
-                            "How can I help with your farm today?",
-                            style: TextStyle(
-                              fontSize: 18,
-                              color: Colors.grey[600],
-                            ),
-                          ),
-                        ],
-                      ),
-                    )
-                    : ListView.builder(
-                      controller: _scrollController,
-                      padding: const EdgeInsets.only(top: 10, bottom: 20),
-                      itemCount: _messages.length,
-                      itemBuilder: (context, index) {
-                        return _buildMessageBubble(_messages[index]);
-                      },
-                    ),
-          ),
-
-          if (_isTyping)
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  "AI is thinking...",
-                  style: TextStyle(
-                    fontStyle: FontStyle.italic,
-                    color: Color.fromARGB(255, 34, 34, 34),
-                  ),
-                ),
-              ),
-            ),
-
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.05),
-                  offset: const Offset(0, -2),
-                  blurRadius: 10,
-                ),
-              ],
-            ),
-            child: SafeArea(
-              child: Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-                      controller: _controller,
-                      decoration: InputDecoration(
-                        hintText: "Ask about fertilizers, diseases...",
-                        filled: true,
-                        fillColor: Colors.grey[100],
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(30),
-                          borderSide: BorderSide.none,
-                        ),
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 20,
-                          vertical: 12,
-                        ),
-                      ),
-                      textInputAction: TextInputAction.send,
-                      onSubmitted: (_) => _sendMessage(),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Container(
-                    decoration: const BoxDecoration(
-                      color: AppTheme.forestGreen,
-                      shape: BoxShape.circle,
-                    ),
-                    child: IconButton(
-                      icon: const Icon(Icons.send, color: Colors.white),
-                      onPressed: _sendMessage,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _AnimatedMessageBubble extends StatefulWidget {
-  final ChatMessage message;
-  final VoidCallback onAnimationComplete;
-
-  const _AnimatedMessageBubble({
-    required this.message,
-    required this.onAnimationComplete,
-  });
-
-  @override
-  State<_AnimatedMessageBubble> createState() => _AnimatedMessageBubbleState();
-}
-
-class _AnimatedMessageBubbleState extends State<_AnimatedMessageBubble>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-  late Animation<int> _characterCount;
-
-  @override
-  void initState() {
-    super.initState();
-    // 20ms per character, min 500ms, max 3000ms
-    int durationMs = widget.message.text.length * 20;
-    if (durationMs > 3000) durationMs = 3000;
-    if (durationMs < 500) durationMs = 500;
-
-    _controller = AnimationController(
-      duration: Duration(milliseconds: durationMs),
-      vsync: this,
-    );
-    _characterCount = StepTween(
-      begin: 0,
-      end: widget.message.text.length,
-    ).animate(CurvedAnimation(parent: _controller, curve: Curves.linear));
-
-    _controller.addStatusListener((status) {
-      if (status == AnimationStatus.completed) {
-        widget.onAnimationComplete();
-      }
-    });
-
-    _controller.forward();
   }
 
   @override
   void dispose() {
-    _controller.dispose();
+    channel.setMethodCallHandler(null);
+    if (busy) channel.invokeMethod<void>('stop');
+    input.dispose();
+    scroll.dispose();
     super.dispose();
   }
 
+  void _bottom() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && scroll.hasClients) {
+        scroll.jumpTo(scroll.position.maxScrollExtent);
+      }
+    });
+  }
+
+  Future<void> _run(String action) async {
+    if (busy) return;
+    final question = input.text.trim();
+    final ask = action == 'ask';
+    if (ask && (loading || status != 'ready' || question.isEmpty)) return;
+    setState(() {
+      operation = action;
+      error = null;
+      progress = 0;
+      if (ask) {
+        pending = question;
+        input.clear();
+      }
+    });
+    _bottom();
+    try {
+      await channel.invokeMethod<void>(
+        action,
+        ask
+            ? {
+              'system': FarmChat.instructions(
+                readings,
+                Localizations.localeOf(context).languageCode,
+                turns,
+              ),
+              'question': question,
+            }
+            : null,
+      );
+      if (!mounted) return;
+      if (ask) {
+        if (response.trim().isEmpty) throw PlatformException(code: 'ask');
+        turns.add((question: question, answer: response.trim()));
+      } else if (action == 'remove') {
+        turns.clear();
+      }
+    } on PlatformException catch (e) {
+      if (!mounted) return;
+      if (e.code != 'cancelled') error = e.code;
+      if (ask) input.text = question;
+    } finally {
+      if (mounted && !ask) await _status();
+      if (mounted) {
+        setState(() {
+          operation = null;
+          pending = null;
+          response = '';
+        });
+      }
+    }
+    _bottom();
+  }
+
+  Widget _bubble(String text, {bool user = false}) => Align(
+    alignment: user ? Alignment.centerRight : Alignment.centerLeft,
+    child: Container(
+      constraints: BoxConstraints(
+        maxWidth: MediaQuery.sizeOf(context).width * .86,
+      ),
+      margin: const EdgeInsets.symmetric(vertical: 5),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: user ? AppTheme.forestGreen : Colors.white,
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: SelectableText(
+        text,
+        style: TextStyle(
+          fontSize: 16,
+          color: user ? Colors.white : Colors.black87,
+        ),
+      ),
+    ),
+  );
+
+  Widget _install() => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      const SizedBox(height: 22),
+      const Icon(
+        Icons.offline_bolt_outlined,
+        size: 40,
+        color: AppTheme.forestGreen,
+      ),
+      const SizedBox(height: 12),
+      Text(loc.chatTitle, style: Theme.of(context).textTheme.headlineSmall),
+      const SizedBox(height: 8),
+      Text(loc.chatIntro),
+      const SizedBox(height: 14),
+      if (busy) ...[
+        LinearProgressIndicator(value: progress > 0 ? progress / 100 : null),
+        TextButton.icon(
+          onPressed: _stop,
+          icon: const Icon(Icons.pause),
+          label: Text('${loc.chatStop} · $progress%'),
+        ),
+      ] else
+        FilledButton.icon(
+          onPressed: () => _run('download'),
+          icon: const Icon(Icons.download),
+          label: Text(
+            '${status == 'partial' ? loc.chatResume : loc.chatInstall} · 343 MB',
+          ),
+        ),
+      const SizedBox(height: 16),
+      const Text('Qwen3-0.6B · Apache 2.0 · Hugging Face'),
+    ],
+  );
+
+  Future<void> _stop() => channel.invokeMethod<void>('stop');
+
+  Widget _facts() => ExpansionTile(
+    tilePadding: EdgeInsets.zero,
+    title: Text('${loc.chatFields} · ${readings.length}'),
+    subtitle: Text(
+      [
+        '${loc.chatMoisture} · ${readings.first.percent}',
+        if (FarmChat.lowest(readings) case final String low)
+          '${loc.chatLowest} · $low',
+      ].join('\n'),
+    ),
+    children: [
+      for (final r in readings)
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          title: Text(r.field.name),
+          subtitle: Text(
+            [
+              '${loc.currentWeather} · ${r.weather["temperature"] ?? loc.chatMissing}   ${r.weather["humidity"] ?? ""}',
+              '${loc.chatMoisture} · ${r.percent}',
+              if (r.satellite?['mean_ndvi'] case final num ndvi)
+                'NDVI · ${ndvi.toStringAsFixed(3)} · ${r.satellite?["observation_date"] ?? "—"}',
+              ...r.forecast,
+            ].join('\n'),
+          ),
+        ),
+      const Text('Open-Meteo · Sentinel-2'),
+    ],
+  );
+
+  Widget _messages() => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      if (loading)
+        const LinearProgressIndicator()
+      else if (readings.isNotEmpty) ...[
+        IgnorePointer(
+          ignoring: busy,
+          child: FieldSelector(
+            fields: readings.map((r) => r.field).toList(),
+            onSelected: (id) => _load(selected: id),
+          ),
+        ),
+        _facts(),
+      ] else if (error != 'context')
+        Text(loc.chatGeneral),
+      const SizedBox(height: 8),
+      Text(loc.chatCaution, style: Theme.of(context).textTheme.bodySmall),
+      if (turns.isEmpty && pending == null && !loading) ...[
+        const SizedBox(height: 24),
+        Text(loc.chatTitle, style: Theme.of(context).textTheme.titleLarge),
+        const SizedBox(height: 12),
+        for (final example in [
+          loc.chatCheck,
+          if (readings.any((r) => r.moisture != null)) loc.chatIrrigation,
+        ])
+          OutlinedButton(
+            onPressed: () {
+              input.text = example;
+              _run('ask');
+            },
+            child: Text(example),
+          ),
+      ],
+      for (final turn in turns) ...[
+        _bubble(turn.question, user: true),
+        _bubble(turn.answer),
+      ],
+      if (pending != null) ...[
+        _bubble(pending!, user: true),
+        if (response.isNotEmpty) _bubble(response) else Text(loc.chatThinking),
+      ],
+    ],
+  );
+  String _errorText() => switch (error) {
+    'storage' => loc.chatStorage,
+    'download' => loc.chatDownloadError,
+    'unsupported' => loc.chatUnsupported,
+    'context' => loc.chatContextError,
+    _ => loc.chatError,
+  };
+
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _characterCount,
-      builder: (context, child) {
-        String visibleString = widget.message.text.substring(
-          0,
-          _characterCount.value,
-        );
-        return MarkdownBody(
-          data: visibleString,
-          styleSheet: MarkdownStyleSheet(
-            p: const TextStyle(fontSize: 15, color: Colors.black87),
-            strong: const TextStyle(
-              fontWeight: FontWeight.bold,
-              color: Colors.black,
+    final ready = status == 'ready';
+    return Scaffold(
+      backgroundColor: AppTheme.backgroundLight,
+      appBar: AppBar(
+        backgroundColor: AppTheme.forestGreen,
+        foregroundColor: Colors.white,
+        title: const Text(
+          'CaneIQ · Qwen3',
+          style: TextStyle(color: Colors.white, fontSize: 18),
+        ),
+        actions: [
+          if (ready)
+            IconButton(
+              tooltip: loc.chatRefresh,
+              onPressed:
+                  busy || loading
+                      ? null
+                      : () {
+                        source.api.clearCache();
+                        _load();
+                      },
+              icon: const Icon(Icons.refresh),
             ),
-          ),
-        );
-      },
+          if (!busy && (ready || status == 'partial'))
+            PopupMenuButton<String>(
+              onSelected: (value) {
+                if (value == 'remove') {
+                  _run('remove');
+                } else {
+                  setState(turns.clear);
+                }
+              },
+              itemBuilder:
+                  (_) => [
+                    if (ready)
+                      PopupMenuItem(value: 'clear', child: Text(loc.chatClear)),
+                    PopupMenuItem(value: 'remove', child: Text(loc.chatRemove)),
+                  ],
+            ),
+        ],
+      ),
+      body: SafeArea(
+        child: Column(
+          children: [
+            Expanded(
+              child: ListView(
+                controller: scroll,
+                padding: const EdgeInsets.all(16),
+                children: [
+                  if (status == null)
+                    const LinearProgressIndicator()
+                  else if (status == 'unsupported')
+                    Text(loc.chatUnsupported)
+                  else if (!ready)
+                    _install()
+                  else
+                    _messages(),
+                  if (error != null)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      child: Text(
+                        _errorText(),
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.error,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            if (ready)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: input,
+                        readOnly: busy,
+                        minLines: 1,
+                        maxLines: 3,
+                        maxLength: 250,
+                        maxLengthEnforcement: MaxLengthEnforcement.enforced,
+                        textInputAction: TextInputAction.send,
+                        onSubmitted: (_) => _run('ask'),
+                        decoration: InputDecoration(
+                          counterText: '',
+                          hintText: loc.chatQuestion,
+                          filled: true,
+                          fillColor: Colors.white,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(22),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    IconButton.filled(
+                      tooltip: busy ? loc.chatStop : loc.askToAI,
+                      onPressed:
+                          busy
+                              ? _stop
+                              : loading
+                              ? null
+                              : () => _run('ask'),
+                      icon: Icon(busy ? Icons.stop : Icons.send),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }

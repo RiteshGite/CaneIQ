@@ -24,6 +24,8 @@ with ZipFile(sys.argv[1]) as apk:
     for abi in ['arm64-v8a', 'armeabi-v7a', 'x86_64']:
         for lib in ['libapp.so','libonnxruntime.so','libonnxruntime4j_jni.so']:
             apk.getinfo('lib/' + abi + '/' + lib)
+        if abi in ['arm64-v8a', 'x86_64']:
+            apk.getinfo('lib/' + abi + '/liblitertlm_jni.so')
 PY
 mkdir -p build/distribution
 cp "$apk" build/distribution/CaneIQ.apk

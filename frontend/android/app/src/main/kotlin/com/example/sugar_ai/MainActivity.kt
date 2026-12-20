@@ -18,6 +18,7 @@ import java.util.Locale
 import java.util.concurrent.Executors
 
 class MainActivity : FlutterActivity() {
+    private var farmChat: FarmChat? = null
     private var pending: MethodChannel.Result? = null
     private val auth by lazy { Identity.getAuthorizationClient(this) }
     private val settings by lazy { getSharedPreferences("earth", MODE_PRIVATE) }
@@ -85,6 +86,7 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(engine: FlutterEngine) {
         super.configureFlutterEngine(engine)
+        farmChat = FarmChat(applicationContext, engine.dartExecutor.binaryMessenger)
         MethodChannel(engine.dartExecutor.binaryMessenger, "in.caneiq.android/earth")
             .setMethodCallHandler { call, reply ->
                 when (call.method) {
@@ -117,6 +119,7 @@ class MainActivity : FlutterActivity() {
     }
 
     override fun onDestroy() {
+        farmChat?.close()
         worker.execute { if (model.isInitialized()) model.value.close() }
         worker.shutdown()
         super.onDestroy()
