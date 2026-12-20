@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
@@ -5,6 +6,19 @@ import 'package:latlong2/latlong.dart';
 import 'package:sugar_ai/services/earth_engine.dart';
 
 void main() {
+  test('authorization reports Google status without exposing raw errors', () {
+    final message = EarthEngine.authorizationMessage(
+      PlatformException(code: 'auth', details: 10, message: 'private'),
+    );
+    expect(message, contains('SHA-1'));
+    expect(message, contains('10'));
+    expect(message, isNot(contains('private')));
+    expect(
+      EarthEngine.authorizationMessage(PlatformException(code: 'cancel')),
+      contains('no authorization result'),
+    );
+  });
+
   test('Earth Engine project ID validation rejects paths and credentials', () {
     expect(EarthEngine.projectPattern.hasMatch('my-field-101'), isTrue);
     for (final id in ['foo', 'example/other', '../../test', '{"key":true}']) {

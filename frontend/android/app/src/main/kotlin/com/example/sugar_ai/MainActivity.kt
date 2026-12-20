@@ -4,6 +4,7 @@ import android.content.Intent
 import com.google.android.gms.auth.api.identity.AuthorizationRequest
 import com.google.android.gms.auth.api.identity.Identity
 import com.google.android.gms.common.api.Scope
+import com.google.android.gms.common.api.ApiException
 import ai.onnxruntime.OnnxTensor
 import ai.onnxruntime.OrtEnvironment
 import ai.onnxruntime.OrtSession
@@ -28,6 +29,13 @@ class MainActivity : FlutterActivity() {
         else reply.success(token)
     }
 
+    private fun failAuth(error: Exception? = null, code: String = "auth") {
+        val reply = pending ?: return
+        pending = null
+        // Report only the public status code, never the result Intent or token.
+        reply.error(code, "Google authorization incomplete", (error as? ApiException)?.statusCode)
+    }
+
     private fun authorize(reply: MethodChannel.Result) {
         if (pending != null) {
             reply.error("busy", "Authorization in progress", null)
@@ -36,14 +44,14 @@ class MainActivity : FlutterActivity() {
         pending = reply
         val request = AuthorizationRequest.builder().setRequestedScopes(
             listOf(Scope("https://www.googleapis.com/auth/earthengine.readonly"))
-        ).build()
+        ).setPrompt(AuthorizationRequest.Prompt.SELECT_ACCOUNT).build()
         auth.authorize(request).addOnSuccessListener { response ->
             if (response.hasResolution()) {
                 try {
                     startIntentSenderForResult(response.pendingIntent!!.intentSender, 8143, null, 0, 0, 0)
-                } catch (_: Exception) { finishAuth(null) }
+                } catch (error: Exception) { failAuth(error, "launch") }
             } else finishAuth(response.accessToken)
-        }.addOnFailureListener { finishAuth(null) }
+        }.addOnFailureListener { failAuth(it) }.addOnCanceledListener { failAuth(code = "cancel") }
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
@@ -51,13 +59,16 @@ class MainActivity : FlutterActivity() {
             super.onActivityResult(requestCode, resultCode, data)
             return
         }
-        if (resultCode != RESULT_OK || data == null) {
-            pending?.error("cancel", "Canceled", null)
-            pending = null
+        // Google may return an ApiException in the Intent even with RESULT_CANCELED.
+        if (data == null) {
+            failAuth(code = if (resultCode == RESULT_CANCELED) "cancel" else "empty")
             return
         }
-        try { finishAuth(auth.getAuthorizationResultFromIntent(data).accessToken) }
-        catch (_: Exception) { finishAuth(null) }
+        try {
+            finishAuth(auth.getAuthorizationResultFromIntent(data).accessToken)
+        } catch (error: Exception) {
+            failAuth(error)
+        }
     }
 
     private val worker = Executors.newSingleThreadExecutor()

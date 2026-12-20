@@ -53,6 +53,28 @@ class EarthEngine {
     };
   }
 
+  static String authorizationMessage(PlatformException error) {
+    final status = error.details;
+    final hint = switch (status) {
+      7 => 'Network error. Check your connection and try again.',
+      10 || 12500 =>
+        'Check the Android OAuth client package and signing SHA-1 in Google Cloud.',
+      16 || 12501 =>
+        'Google returned without permission. Choose an authorized account and approve Earth Engine access.',
+      17 => 'Check Google Play services and the selected account.',
+      _ => switch (error.code) {
+        'cancel' =>
+          'Google returned no authorization result. Retry with an approved Google account. If access is blocked, check OAuth test users.',
+        'launch' =>
+          'Could not open Google authorization. Update Google Play services and retry.',
+        'busy' => 'Google authorization is already in progress.',
+        _ =>
+          'Google authorization failed. Check Play services, OAuth test users and the Android client configuration.',
+      },
+    };
+    return status is int ? 'Google code $status · $hint' : hint;
+  }
+
   static Future<Map<String, dynamic>> analyze(
     String id,
     List<LatLng> points,

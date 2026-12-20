@@ -185,10 +185,7 @@ class _HealthDashboardScreenState extends State<HealthDashboardScreen> {
       final data = await EarthEngine.analyze(project, _currentField!.points);
       if (mounted) setState(() => _healthData = data);
     } on PlatformException catch (e) {
-      _analysisError =
-          e.code == 'cancel'
-              ? 'Sign-in canceled.'
-              : 'Google authorization failed. Check Play services, the OAuth client and account access.';
+      _analysisError = EarthEngine.authorizationMessage(e);
     } on FormatException catch (e) {
       _analysisError = e.message;
     } catch (_) {
