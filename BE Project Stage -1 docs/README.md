@@ -75,4 +75,3 @@ Try the App
   <img src="../deploy/CaneIQ-QR.png" width="170" alt="QR code to download CaneIQ"><br>
   <i>Scan to download</i>
 </p>
----
